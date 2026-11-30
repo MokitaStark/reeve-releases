@@ -42,7 +42,7 @@ Reeve 原生内置了 **创造模式（`mode: "create"`）**，无需手工建�
 
 ---
 
-## 三、Reeve 插件体系架构与三种形态
+## 三、Reeve 插件体系架构与四种形态
 
 ```text
 ┌──────────────────────┐   JSON-Line (stdin / stdout)   ┌─────────────────────────────┐
@@ -191,7 +191,7 @@ export const tools = {
 1. **工作台液态玻璃渐变主题（`kind: "theme"`）**（详见 [`skills/reeve-theme-dev/SKILL.md`](../skills/reeve-theme-dev/SKILL.md) 与 [`examples/plugins/theme-starter`](../examples/plugins/theme-starter/README.md)）：
    - `themes` 数组包含 1～20 套主题，每套主题的 `light` 与 `dark` 均须提供 `background` 和 `text`；
    - 支持 `gradientFrom`、`gradientTo` 线性渐变与 `ambientGlow`、`ambientGlowSecondary` 8 位 Hex Alpha 柔光光晕，以及 `surface` 半透明毛玻璃表面色；
-   - 在 **「设置 → 外观 → 主题插件 → 导入主题插件」** 选择目录或文件即可生效。
+   - 在 **「设置 → 主题 → 主题插件 → 导入主题插件」** 选择目录或文件即可生效（19 个标准令牌与工作台 L0–L4 表面映射见源码仓库 `docs/43-工作台视觉材质与主题规范.md`）。
 2. **对话生成式 UI 视觉风格（`kind: "genui-style"`）**（详见 [`genui-style-plugins.md`](../skills/reeve-theme-dev/references/genui-style-plugins.md) 与 [`examples/plugins/genui-style-starter`](../examples/plugins/genui-style-starter/README.md)）：
    - `styles` 数组包含 1～20 套风格，通过 `tokens` 控制 `cardRadius`、`blockRadius`、`density`、`shadow`、`chartCurve`、`recommendStyle` 等几何美学参数，通过 `light` / `dark` 定义 12 项表面令牌与最多 8 色 `chartColors` 图表调色板；
    - 在 **「设置 → 生成式 UI → 生成式 UI 风格插件 → 导入风格包」** 导入后实时预览，并在桌面端与已配对移动端同步生效。
@@ -209,4 +209,4 @@ export const tools = {
    bun test ./examples/plugins/quick-starter ./examples/plugins/slot-starter ./examples/plugins/theme-starter ./examples/plugins/genui-style-starter
    ```
 3. **搭建团队插件市场（`registry.json`）**：
-   将 `registry.json` 与 `.tar.gz` 插件包（附 `sha256` 校验摘要，单包上限 20 MB）托管在共享目录、内网或 GitHub Releases，团队成员即可在 **「设置 → 插件 → 插件市场 → 市场源管理 → 添加市场源」** 中填入路径或 HTTPS 地址，实现一键浏览、SHA-256 验签安装与热更新。详细字段规范见 [`marketplace-and-security.md`](../skills/reeve-plugin-dev/references/marketplace-and-security.md)。
+   将 `registry.json` 与 `.tar.gz` 插件包（附 `sha256` 校验摘要，单包上限 20 MB）托管在共享目录、内网或 GitHub Releases，团队成员即可在 **「设置 → 插件 → 插件市场 → 市场源管理 → 添加市场源」** 中填入路径或 HTTPS 地址，实现一键浏览、SHA-256 验签安装，并在 **「设置 → 插件 → 已安装」** 通过顶部 **「检查更新」** 按钮一键检测并升级新版。详细字段规范见 [`marketplace-and-security.md`](../skills/reeve-plugin-dev/references/marketplace-and-security.md)。

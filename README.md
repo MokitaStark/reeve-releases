@@ -12,7 +12,7 @@
 
 > **仓库说明**：本仓库（[`MokitaStark/reeve-releases`](https://github.com/MokitaStark/reeve-releases)）是 Reeve 的**官方公开发布与插件生态中心**，提供经 Ed25519 数字签名的跨平台安装包、一键环境检测安装脚本、自动更新公钥，以及面向开发者的**官方插件编写 AI 技能包（Skills）、开发文档与示例模板**。
 
-- **当前最新版本**：**`v0.1.026`**（[查看更新日志](CHANGELOG.md) · [前往 Releases 下载页](https://github.com/MokitaStark/reeve-releases/releases/latest) · [插件编写指南与 Skills](#插件编写指南与-ai-技能包skills)）
+- **当前最新版本**：**`v0.1.025`**（[查看更新日志](CHANGELOG.md) · [前往 Releases 下载页](https://github.com/MokitaStark/reeve-releases/releases/latest) · [插件编写指南与 Skills](#插件编写指南与-ai-技能包skills)）
 
 ---
 
@@ -67,12 +67,12 @@ $env:REEVE_INSTALL_DEPS="1"; irm https://github.com/MokitaStark/reeve-releases/r
 
 您也可以前往 [**Releases 下载页**](https://github.com/MokitaStark/reeve-releases/releases/latest) 直接下载对应平台的安装包：
 
-| 平台与架构 | 官方安装包直链（`v0.1.026`） | 安装说明 |
+| 平台与架构 | 官方安装包直链（`v0.1.025`） | 安装说明 |
 | --- | --- | --- |
-| **macOS**（Apple Silicon `arm64`，macOS 12+） | [**`reeve-0.1.026-arm64.dmg`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.026/reeve-0.1.026-arm64.dmg) | 打开 `.dmg` 将 `Reeve.app` 拖入「应用程序」即可运行 |
-| **Windows**（64 位 `x64`） | [**`reeve-setup-0.1.026-amd64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.026/reeve-setup-0.1.026-amd64.exe) | 双击运行安装向导，自动创建桌面与开始菜单快捷方式 |
-| **Windows**（骁龙 / Surface `ARM64`） | [**`reeve-setup-0.1.026-arm64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.026/reeve-setup-0.1.026-arm64.exe) | 原生 ARM64 安装程序，双击安装即用 |
-| **Linux**（64 位 `x86_64`） | [**`reeve-0.1.026-linux-amd64.tar.gz`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.026/reeve-0.1.026-linux-amd64.tar.gz) | 配合上方 `install.sh` 自动安装至 `~/.local/reeve.app` 并注册桌面菜单 |
+| **macOS**（Apple Silicon `arm64`，macOS 12+） | [**`reeve-0.1.025-arm64.dmg`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.025/reeve-0.1.025-arm64.dmg) | 打开 `.dmg` 将 `Reeve.app` 拖入「应用程序」即可运行 |
+| **Windows**（64 位 `x64`） | [**`reeve-setup-0.1.025-amd64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.025/reeve-setup-0.1.025-amd64.exe) | 双击运行安装向导，自动创建桌面与开始菜单快捷方式 |
+| **Windows**（骁龙 / Surface `ARM64`） | [**`reeve-setup-0.1.025-arm64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.025/reeve-setup-0.1.025-arm64.exe) | 原生 ARM64 安装程序，双击安装即用 |
+| **Linux**（64 位 `x86_64`） | [**`reeve-0.1.025-linux-amd64.tar.gz`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.025/reeve-0.1.025-linux-amd64.tar.gz) | 配合上方 `install.sh` 自动安装至 `~/.local/reeve.app` 并注册桌面菜单 |
 
 ---
 
@@ -103,7 +103,7 @@ $env:REEVE_INSTALL_DEPS="1"; irm https://github.com/MokitaStark/reeve-releases/r
 - **三联冲孔算力票据（`/bill`）**：内置 Prompt Cache + 工具返回智能压缩双擎省流引擎；支持一键生成单轮或整场对话的 **2x Retina 冲孔三联算力票据海报**（配备半圆模切冲孔撕裂带、双擎折扣印章、2×2 贯穿细线票格、点阵引导线彩色账本、全平台累计节省战报与矢量条形码存根），支持「浅色票据 / 深色票据」、`USD ($)` / `CNY (¥)` 实时换算与每日账单 CSV 导出。
 
 ### 5. 全栈宿主机工程工具箱
-右侧与底部集成零切屏原生工程面板：**版本乐观锁代码编辑器**、**Git 多仓与沙箱管理**、**多标签交互式 PTY 终端**、**Chrome CDP 自动化浏览器（Browser Use）**、**跨 macOS / Windows / Linux 零 CGO 原生桌面无障碍控制（Computer Use + 画中画观察窗）**、**双向 MCP（Client + Server）**、**生命周期 Hooks** 以及 **22 款自带原生右侧诊断面板与矢量图标的官方内置插件**（涵盖 Docker、Kubernetes、SQLite/PG/MySQL、Redis、S3、HTTP 调试、GitHub/GitLab、Vercel、Supabase、Cloudflare、Sentry、Linear、Notion、Slack、飞书、Stripe、页面探针、CVE 依赖审计与 Unity / Unreal / Godot 引擎）。
+右侧与底部集成零切屏原生工程面板：**版本乐观锁代码编辑器**、**Git 多仓与沙箱管理**、**多标签交互式 PTY 终端**、**Chrome CDP 自动化浏览器（Browser Use）**、**跨 macOS / Windows / Linux 零 CGO 原生桌面无障碍控制（Computer Use + 画中画观察窗）**、**双向 MCP（Client + Server）**、**生命周期 Hooks** 以及 **38 款自带原生右侧诊断面板与矢量图标的官方内置插件**（涵盖 Docker、Kubernetes、SQLite/PG/MySQL、Redis、S3、HTTP 调试、GitHub/GitLab、Vercel、Supabase、Cloudflare、Sentry、Datadog、Grafana、PagerDuty、PostHog、Linear、Notion、语雀、腾讯文档、Figma、Jira/Confluence、TAPD、Google Drive、Airtable、Google A2UI、Slack、Discord、Teams、飞书、企微、钉钉、Stripe、页面探针、CVE 依赖审计与 Unity / Unreal / Godot 引擎）。
 
 ---
 
