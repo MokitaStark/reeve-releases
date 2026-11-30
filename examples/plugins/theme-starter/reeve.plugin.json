@@ -4,6 +4,9 @@
   "name": "烟雨青玉（示例主题）",
   "version": "1.0.0",
   "kind": "theme",
+  "engines": {
+    "reeve": ">=0.1.020"
+  },
   "author": "Reeve Examples",
   "description": "Reeve 渐变与液态玻璃主题插件官方入门模板，同时定义浅色晨雾与深色墨玉双模式色板。",
   "themes": [

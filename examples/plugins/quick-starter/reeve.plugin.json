@@ -5,6 +5,9 @@
   "version": "1.0.0",
   "description": "Reeve 官方插件编写教程标准示例：演示只读诊断工具、项目工作区路径安全边界校验、生命周期钩子与内置技能。",
   "kind": "worker",
+  "engines": {
+    "reeve": ">=0.1.020"
+  },
   "entry": "index.mjs",
   "permissions": [
     "fs:project-read",

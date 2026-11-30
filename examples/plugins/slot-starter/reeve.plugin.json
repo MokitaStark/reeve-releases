@@ -5,6 +5,9 @@
   "version": "1.0.0",
   "description": "Reeve 原生插件槽（Plugin Slots）官方完整示例：演示 7 大插槽渲染、自定义矢量 SVG、表单状态持久化与交互联动。",
   "kind": "worker",
+  "engines": {
+    "reeve": ">=0.1.020"
+  },
   "entry": "index.mjs",
   "icon": "icon.svg",
   "permissions": [],

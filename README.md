@@ -12,6 +12,7 @@
 
 > **仓库说明**：本仓库（[`MokitaStark/reeve-releases`](https://github.com/MokitaStark/reeve-releases)）是 Reeve 的**官方公开发布与插件生态中心**，提供经 Ed25519 数字签名的跨平台安装包、一键环境检测安装脚本、自动更新公钥，以及面向开发者的**官方插件编写 AI 技能包（Skills）、开发文档与示例模板**。
 
+- **官方网站**：[**`https://usereeve.si`**](https://usereeve.si)
 - **当前最新版本**：**`v0.1.027`**（[查看更新日志](CHANGELOG.md) · [前往 Releases 下载页](https://github.com/MokitaStark/reeve-releases/releases/latest) · [插件编写指南与 Skills](#插件编写指南与-ai-技能包skills)）
 
 ---
