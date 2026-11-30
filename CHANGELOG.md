@@ -1,5 +1,26 @@
 # 更新记录
 
+## 0.1.028
+
+### Aide 全端联动、Design Studio 画板、异步子智能体、85 款官方插件与安全加固
+- **Aide 个人伴侣与全端联动升级**：
+  - 完善每日简报快照与配置（`aide_briefing`）、Sparks 多选带入与 Work 双向工作链接（`AideWorkLink` / `promote-knowledge`）、长期记忆演化链与 2-hop 知识图谱（`knowledge-graph`）；
+  - 图库支持游标分页、筛选、固定与视频媒体同步，支持角色与群聊自定义头像（multipart / Base64 / 原始图）上传、ETag 缓存与跨端实时同步；
+  - 完善移动端 M4 交互细节与项目级 `bootstrap` 首屏预加载体验。
+- **Design Studio / Design DNA & 离线代码生图**：
+  - 新增项目级 `.reeve/DESIGN.md` 与 `design-tokens.json` 规范读写与管理、多方案设计画板（Design Board）对比审阅与动效预览；
+  - 新增离线零外网沙箱 HTML/CSS/SVG/Canvas 光栅化渲染管线与多套 GenUI 设计组件，并补齐浏览器视觉检查能力。
+- **多智能体异步委派、存储 Schema v2 与底层能力强化**：
+  - `/swarm` 与 `/teamwork` 新增非阻塞异步子智能体批次调度与完成自动唤醒（`async_delegate`），支持单线程中止、工作树合入与状态快照；
+  - 数据库存储升级至 Schema v2，物化 `entities.role` / `state` 索引列并引入后台维护清理；
+  - 重构 POSIX 原生 PTY 会话生命周期与零 fork 同 session 进程组清理，新增跨端实时事件 WebSocket（`/api/remote/events/ws`）及 O(1) 事件游标（`LatestEventID`）与 Pong 心跳保活，并引入 Go 原生移动端应用基础框架（`apps/mobile-native`）。
+- **官方插件生态大规模扩充（共 85 款）与市场升级**：
+  - 插件市场支持远端官方仓库索引刷新（Singleflight 合并）、Semver 版本约束校验（`engines.reeve` / `reeveVersion`）与原生 SVG 图标渲染；
+  - 新增并集成 50+ 款云服务、数据库、架构透视（`arch-lens`）、环境变量守卫（`env-guard`）、设计工程（`design-engineer-kit` / `design-tokens`）及主题插件，同步完整内嵌至后端。
+- **安全与代码健康度全面加固**：
+  - 严格限制远程设备读取头像仅限托管目录且禁用符号链接，拦截远程设备通过会话接口指定本机任意头像路径；封禁远程设备访问 Design 写盘路由并加固资产读取校验与原子写入；
+  - 修复 ACP 子进程 `StdoutPipe`/`StderrPipe` 与 `cmd.Wait()` 并发竞态，拆分多个超长后端与插件源文件全面通过代码健康度门禁。
+
 ## 0.1.027
 
 ### 独立全屏「扩展」工作区、独立「用量统计」弹窗、动态画布壁纸库与全链路稳定性加固

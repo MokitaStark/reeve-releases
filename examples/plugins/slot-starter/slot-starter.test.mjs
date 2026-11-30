@@ -5,7 +5,10 @@ import { activate, deactivate, onSlotAction, renderSlot, slots, tools } from './
 const manifest = JSON.parse(readFileSync(new URL('./reeve.plugin.json', import.meta.url), 'utf8'));
 
 describe('Reeve slot-starter 全插槽示例插件', () => {
-  test('清单声明覆盖全部 7 个标准插槽且模块导出对应处理器', () => {
+  test('清单声明覆盖全部 7 个标准插槽、协议版本与模块导出对应处理器', () => {
+    expect(manifest.manifestVersion).toBe(1);
+    expect(typeof manifest.engines?.reeve).toBe('string');
+    expect(manifest.engines.reeve.trim().length).toBeGreaterThan(0);
     const locations = manifest.slots.map((s) => s.slot);
     expect(locations).toEqual([
       'conversation.composer.dock',

@@ -62,7 +62,7 @@ Reeve 支持四类 `reeve.plugin.json` 清单形态：
 | 形态 | `kind` | 核心用途 | 子进程开销 |
 | --- | --- | --- | --- |
 | **动态工具与交互插槽插件** | `"worker"` | 封装外部 API / 数据库 / 本地 CLI 供智能体调用，或编写带状态交互的动态界面插槽 | 按需托管独立 Worker 子进程 |
-| **纯配置与静态插槽插件** | `"config"` | 分发团队专属提示词快捷条、静态 SVG 装饰挂件、外链导航卡片或内置 `skills` | 零子进程开销（`tools: []`） |
+| **纯配置与静态插槽插件** | `"config"` | 分发团队专属提示词快捷条、静态 SVG 装饰挂件、外链导航卡片、内置 `skills` 或托管 `mcpServers` | 零子进程开销（`tools: []`，禁止声明 `entry` 与动态 `dispatch`/`call_tool` 动作） |
 | **外观配色主题插件** | `"theme"` | 定义浅色与深色双模式调色板、窗口线性渐变与氛围柔光光晕 | 纯静态 JSON 快照，不执行代码 |
 | **生成式 UI 视觉风格插件** | `"genui-style"` | 独立定制对话 `render_ui` 卡片圆角、密度、阴影、图表曲线及浅深双模式图表色板（跨桌面/手机生效） | 纯静态 JSON 快照，不执行代码 |
 
@@ -74,12 +74,17 @@ Reeve 支持四类 `reeve.plugin.json` 清单形态：
 
 ```json
 {
+  "manifestVersion": 1,
   "id": "quick-starter",
   "name": "插件开发入门示例",
   "version": "1.0.0",
   "description": "提供工作区只读概览与开发笔记沉淀工具",
   "kind": "worker",
+  "engines": {
+    "reeve": ">=0.1.020"
+  },
   "entry": "index.mjs",
+  "releaseNotes": "初始版本：支持工作区只读概览与开发笔记沉淀",
   "permissions": ["fs:project-read", "fs:project-write"],
   "tools": [
     {
@@ -178,15 +183,15 @@ export const tools = {
 | `conversation.starter` | `conversation.hero`、`starter` | 新对话空白欢迎页底部的推荐向导卡片 |
 | `conversation.message.footer` | `conversation.chat.assistant-actions`、`message.footer` | 每条助手回复底栏附加动作按钮（自动携带消息 ID 与正文） |
 
-- **22 种原生 UI 节点**：支持 `column`、`row`、`card`、`box`、`scroll`、`collapsible`、`text`、`markdown`、`code`、`svg`（经过严格安全白名单清洗的包内 `.svg` 或内联矢量图）、`badge`、`stat`（并排放置时建议设 `grow: 1` 等宽平铺）、`progress`、`list_item`、`empty`、`divider`、`spacer`、`button`、`input`、`textarea`、`select`、`toggle`。（注：`right_panel` 与 `main` 外壳已内置标准标题栏与 `12px` 边距，根 `column` 无需重复声明外层 `padding`。）
-- **6 种确定性交互动作**：支持 `insert_text`（回填对话输入框）、`copy_text`、`open_url`（仅限 HTTPS/HTTP）、`open_slot`（跨槽位跳转）、`call_tool`（调用插件工具）与 `dispatch`（触发 `slots[slotId].action(handler, payload, ctx)`，从 `ctx.state[field]` 读取表单输入并热刷新界面）。
+- **22 种原生 UI 节点**：支持 `column`、`row`、`card`、`box`、`scroll`、`collapsible`、`text`、`markdown`、`code`、`svg`（经过严格安全白名单清洗的包内 `.svg` 或内联矢量图）、`badge`、`stat`（并排放置时建议设 `grow: 1` 等宽平铺）、`progress`、`list_item`、`empty`、`divider`、`spacer`、`button`、`input`、`textarea`、`select`、`toggle`。（注：`right_panel` 与 `main` 外壳已内置标准标题栏与 `12px` 边距，根 `column` 无需重复声明外层 `padding`；插件与插槽图标支持包内 `.svg` ≤ `256 KiB` 或 `.png`/`.jpg`/`.jpeg`/`.webp` ≤ `512 KiB`。）
+- **6 种确定性交互动作**：支持 `insert_text`（回填对话输入框）、`copy_text`、`open_url`（仅限 HTTPS/HTTP）、`open_slot`（跨槽位跳转）、`call_tool`（仅限调用 `readOnly: true` 只读工具，写操作须经 `dispatch` 或审批流程）与 `dispatch`（仅 `worker` 支持，触发 `slots[slotId].action(handler, payload, ctx)`，从 `ctx.state[field]` 读取表单输入并热刷新界面；`kind: "config"` 插槽禁止声明 `dispatch` 或 `call_tool`）。
 - 完整组件字典与动态代码示例请参阅 [`skills/reeve-plugin-dev/references/plugin-slots-ui.md`](../skills/reeve-plugin-dev/references/plugin-slots-ui.md) 及完整演示包 [`examples/plugins/slot-starter`](../examples/plugins/slot-starter/README.md)。
 
 ---
 
 ## 六、编写外观主题（`kind: "theme"`）与生成式 UI 风格插件（`kind: "genui-style"`）
 
-只需一个纯声明式 `reeve.plugin.json` 文件即可安全扩展 Reeve 的视觉体验：
+只需一个纯声明式 `reeve.plugin.json` 文件（推荐声明 `"manifestVersion": 1` 与 `"engines": { "reeve": ">=0.1.020" }`）即可安全扩展 Reeve 的视觉体验：
 
 1. **工作台液态玻璃渐变主题（`kind: "theme"`）**（详见 [`skills/reeve-theme-dev/SKILL.md`](../skills/reeve-theme-dev/SKILL.md) 与 [`examples/plugins/theme-starter`](../examples/plugins/theme-starter/README.md)）：
    - `themes` 数组包含 1～20 套主题，每套主题的 `light` 与 `dark` 均须提供 `background` 和 `text`；
@@ -200,13 +205,17 @@ export const tools = {
 
 ## 七、本地测试、安全红线与私有市场发布
 
-1. **安全开发红线**：
+1. **版本兼容声明（`engines.reeve`）**：
+   - 所有类型插件（`worker` / `config` / `theme` / `genui-style`）均推荐在 `reeve.plugin.json` 中声明 `"manifestVersion": 1` 与 `"engines": { "reeve": ">=0.1.020" }`（支持 `>=`、`<=`、`>`、`<`、`=`、`^`、`~`、`0.1.x`、`*`、空格/逗号与逻辑及 `||` 或逻辑）；
+   - 安装或市场升级时宿主会自动执行版本兼容性校验，若不兼容当前宿主版本将返回 `INCOMPATIBLE_REEVE_VERSION` 并阻止误装。
+2. **安全开发红线**：
    - 严禁将 API Key / Token 明文写入工作区配置文件，返回结果须主动遮蔽敏感凭据字段；
    - 外部带鉴权 HTTP 请求务必设置 `redirect: 'error'`，并禁止通过工具参数动态覆写鉴权目标域名；
    - 标记 `readOnly: true` 的工具严禁产生任何写副作用。
-2. **本地单元测试**：
+3. **本地导入与单元测试**：
+   - 支持直接导入插件目录、`reeve.plugin.json` 或本地 `.zip` / `.tar.gz` / `.tgz` 压缩包（上限 20 MB，严格拦截符号链接与路径穿越）；
    ```bash
    bun test ./examples/plugins/quick-starter ./examples/plugins/slot-starter ./examples/plugins/theme-starter ./examples/plugins/genui-style-starter
    ```
-3. **搭建团队插件市场（`registry.json`）**：
-   将 `registry.json` 与 `.tar.gz` 插件包（附 `sha256` 校验摘要，单包上限 20 MB）托管在共享目录、内网或 GitHub Releases，团队成员即可在 **「设置 → 插件 → 插件市场 → 市场源管理 → 添加市场源」** 中填入路径或 HTTPS 地址，实现一键浏览、SHA-256 验签安装，并在 **「设置 → 插件 → 已安装」** 通过顶部 **「检查更新」** 按钮一键检测并升级新版。详细字段规范见 [`marketplace-and-security.md`](../skills/reeve-plugin-dev/references/marketplace-and-security.md)。
+4. **搭建团队插件市场（`registry.json`）与远端仓库订阅**：
+   将 `registry.json`（推荐包含 `reeveVersion`、`releaseNotes`、`updatedAt`、`slotsCount` 字段）与插件目录或 `.tar.gz`/`.zip` 压缩包（附 64 位 `sha256` 校验摘要）托管在共享目录、内网静态站点、GitHub Releases 或直接托管为 GitHub 仓库（支持直接填入 `https://github.com/<owner>/<repo>` 或子目录 `blob/<branch>/.../registry.json` 地址，Reeve 会按目标子目录安全定向提取安装包）。官方市场内置直连 `MokitaStark/reeve-plugins` 公开仓库，在 **「设置 → 插件 → 已安装」** 点击 **「检查更新」** 即可一键检测并升级新版。详细字段规范见 [`marketplace-and-security.md`](../skills/reeve-plugin-dev/references/marketplace-and-security.md)。

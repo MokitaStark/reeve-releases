@@ -7,7 +7,10 @@ import { activate, deactivate, resolveInsideWorkspace, tools } from './index.mjs
 const manifest = JSON.parse(readFileSync(new URL('./reeve.plugin.json', import.meta.url), 'utf8'));
 
 describe('Reeve quick-starter 入门插件示例', () => {
-  test('清单工具与模块导出完全一致', () => {
+  test('清单工具、协议版本与模块导出完全一致', () => {
+    expect(manifest.manifestVersion).toBe(1);
+    expect(typeof manifest.engines?.reeve).toBe('string');
+    expect(manifest.engines.reeve.trim().length).toBeGreaterThan(0);
     const manifestToolNames = manifest.tools.map((item) => item.name).sort();
     const exportedToolNames = Object.keys(tools).sort();
     expect(exportedToolNames).toEqual(manifestToolNames);

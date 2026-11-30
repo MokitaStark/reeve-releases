@@ -10,6 +10,9 @@ const ALLOWED_TOP_KEYS = new Set([
   'kind',
   'description',
   'author',
+  'icon',
+  'engines',
+  'releaseNotes',
   'styles',
 ]);
 const ALLOWED_PALETTE_KEYS = new Set([
@@ -36,8 +39,11 @@ describe('genui-style-starter manifest validation', () => {
     for (const key of Object.keys(manifest)) {
       expect(ALLOWED_TOP_KEYS.has(key)).toBe(true);
     }
+    expect(manifest.manifestVersion).toBe(1);
     expect(manifest.kind).toBe('genui-style');
     expect(manifest.id).toMatch(/^[a-z0-9][a-z0-9-]{0,63}$/);
+    expect(typeof manifest.engines?.reeve).toBe('string');
+    expect(manifest.engines.reeve.trim().length).toBeGreaterThan(0);
     expect(manifest.styles.length).toBeGreaterThanOrEqual(1);
 
     for (const style of manifest.styles) {

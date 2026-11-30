@@ -10,6 +10,9 @@ const ALLOWED_TOP_KEYS = new Set([
   'kind',
   'description',
   'author',
+  'icon',
+  'engines',
+  'releaseNotes',
   'themes',
 ]);
 const ALLOWED_TOKENS = new Set([
@@ -44,9 +47,12 @@ describe('theme-starter manifest validation', () => {
     for (const key of Object.keys(manifest)) {
       expect(ALLOWED_TOP_KEYS.has(key)).toBe(true);
     }
+    expect(manifest.manifestVersion).toBe(1);
     expect(manifest.kind).toBe('theme');
     expect(manifest.id).toMatch(/^[a-z0-9][a-z0-9-]{0,63}$/);
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+/);
+    expect(typeof manifest.engines?.reeve).toBe('string');
+    expect(manifest.engines.reeve.trim().length).toBeGreaterThan(0);
     expect(Array.isArray(manifest.themes)).toBe(true);
     expect(manifest.themes.length).toBeGreaterThanOrEqual(1);
   });
