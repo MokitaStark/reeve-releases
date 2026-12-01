@@ -222,7 +222,7 @@ export const tools = {
 | 子命令 | 用途与常用选项 |
 | --- | --- |
 | `reeve plugin create <id>` | 生成标准插件脚手架：`--template worker\|slot\|config\|theme`、`--dir <path>`、`--name <title>`、`--force` |
-| `reeve plugin verify [dir]` | 本地离线校验（默认 `.`）清单、`contractVersion`、`configSchema`、`auth`、图标安全、权限风险分级与确定性 SHA-256：`--json`（失败非零退出） |
+| `reeve plugin verify [dir]` | 本地离线校验（默认 `.`）清单、`contractVersion`、`configSchema`、`auth`、图标安全、多语言 `locale/*.json`、`docs/DETAIL.md`、`previews`、`dependencies`、权限风险分级与确定性 SHA-256，并在终端/JSON 摘要输出 `locales`、`previewsCount`、`dependenciesCount`：`--json`（失败非零退出） |
 | `reeve plugin link [dir]` | 将本地目录（默认 `.`）以开发态链接至本机 Reeve 并开启自动源码热重载：`--approve-permissions <p1,p2>`、`--scope @reeve\|<projectId>`、`--server <url>`、`--token <token>`、`--json` |
 | `reeve plugin inspect [id]` | 查看插件列表（省略 `id`）或单个插件详情（传实体 ID 或 `manifest.id`）；文本模式展示名称、ID、版本类型、状态、来源、开发目录、SHA-256 与声明权限，`--json` 输出完整协议字段：`--scope`、`--server`、`--token`、`--json` |
 | `reeve plugin logs <id>` | 拉取插件脱敏运行日志（`stderr` / `lifecycle` / `reload`）：`--limit <n>`（`1..200`）、`--follow`、`--interval <duration>`（默认 `1s`）、`--scope`、`--server`、`--token`、`--json` |
