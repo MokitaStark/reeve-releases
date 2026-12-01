@@ -1,0 +1,115 @@
+{
+  "manifestVersion": 1,
+  "contractVersion": 1,
+  "id": "config-starter",
+  "name": "工程交付规范套件（配置型示例）",
+  "version": "1.0.0",
+  "kind": "config",
+  "engines": {
+    "reeve": ">=0.1.020"
+  },
+  "author": "Reeve Examples",
+  "description": "零代码、零进程、零权限声明的纯声明式配置型插件示例：内置 PR 自检与发版就绪核对 2 套工程 Skills，并在对话输入框与新对话空白页挂载静态快捷插槽。",
+  "icon": "icon.svg",
+  "permissions": [],
+  "tools": [],
+  "slots": [
+    {
+      "id": "composer-dock",
+      "slot": "conversation.composer.dock",
+      "title": "工程交付快捷指令",
+      "description": "在对话输入框上方一键插入 PR 自检或发版就绪核对指令",
+      "icon": "icon.svg",
+      "order": 20,
+      "view": {
+        "type": "row",
+        "gap": 6,
+        "wrap": true,
+        "align": "center",
+        "children": [
+          {
+            "type": "badge",
+            "text": "交付规范",
+            "tone": "accent"
+          },
+          {
+            "type": "button",
+            "label": "PR 合并前自检",
+            "variant": "quiet",
+            "action": {
+              "type": "insert_text",
+              "text": "请先调用 read_skill 读取 `pr-self-review` 技能，基于当前 git diff 对本次变更执行合并前自检并按严重度输出阻塞项与改进建议。"
+            }
+          },
+          {
+            "type": "button",
+            "label": "发版就绪核对",
+            "variant": "quiet",
+            "action": {
+              "type": "insert_text",
+              "text": "请先调用 read_skill 读取 `release-readiness-checklist` 技能，逐项核查当前分支是否满足发布条件并列出缺失项。"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "starter-guide",
+      "slot": "conversation.starter",
+      "title": "工程交付规范向导",
+      "description": "零 Worker 进程开销，开箱即用的 PR 自检与发版核对模板",
+      "icon": "icon.svg",
+      "order": 20,
+      "view": {
+        "type": "column",
+        "gap": 8,
+        "children": [
+          {
+            "type": "text",
+            "text": "当前配置型插件不启动任何后台 Worker 进程、不申请宿主权限，可直接通过快捷按钮或 read_skill 唤醒团队工程规范。",
+            "size": "sm",
+            "tone": "muted",
+            "wrap": true
+          },
+          {
+            "type": "row",
+            "gap": 8,
+            "wrap": true,
+            "children": [
+              {
+                "type": "button",
+                "label": "发起 PR 合并前自检",
+                "variant": "primary",
+                "action": {
+                  "type": "insert_text",
+                  "text": "请调用 read_skill 读取 `pr-self-review`，帮我审查当前工作区的全部代码改动："
+                }
+              },
+              {
+                "type": "button",
+                "label": "执行发版就绪核对",
+                "variant": "quiet",
+                "action": {
+                  "type": "insert_text",
+                  "text": "请调用 read_skill 读取 `release-readiness-checklist`，帮我核对本次发版的就绪清单："
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "skills": [
+    {
+      "name": "pr-self-review",
+      "description": "面向代码提交与 PR 合并前的结构化自检清单，覆盖变更边界、安全与密钥防泄、错误边界、定向测试证据与回滚说明。",
+      "content": "# PR Self-Review（合并前工程自检清单）\n\n## 目标\n在代码提交或创建 Pull Request 之前，系统性发现逻辑缺陷、越界修改、安全隐患与未验证改动，减少无效评审往返。\n\n## 执行步骤\n1. **确认变更范围与最小改动原则**：\n   - 运行 `git status` 与 `git diff --stat`，核对是否混入了与本次任务无关的格式化改动、临时调试日志或意外修改的锁文件。\n   - 确认没有多余的 `.env*`、凭据文件、构建缓存或超大二进制产物被暂存。\n2. **安全与密钥防泄核查**：\n   - 检查新增代码、测试用例与日志输出，确保不包含真实 Token/API Key/密码，也不把密钥拼接到 URL 查询参数或错误回显中。\n   - 校验所有文件读写与外部输入边界：是否存在路径穿越、符号链接越界、未限制的并发或无超时网络请求。\n3. **接口契约与错误路径核查**：\n   - 对公开函数、API 或协议字段的变更，确认向后兼容性与错误码一致性。\n   - 检查空值、空数组、超大输入与并发竞争场景下是否能优雅失败并给出可执行提示。\n4. **实测验证与交付汇总**：\n   - 按变更范围运行对应的定向单元测试与静态检查（记录真实命令与通过计数，不凭记忆推断）。\n   - 最终按 `[P0 阻塞]` / `[P1 建议修复]` / `[P2 可选优化]` 分级列出发现项，并附最小可验证结论。"
+    },
+    {
+      "name": "release-readiness-checklist",
+      "description": "版本发布前的就绪核对流程，涵盖协议同步、变更日志、兼容迁移、安全门禁与灰度回滚预案。",
+      "content": "# Release Readiness Checklist（发版就绪核对清单）\n\n## 适用时机\n准备切出发布标签、打包分发或对外同步新版本前，逐项核查并确认不存在遗漏项。\n\n## 五维就绪核对\n1. **版本与协议一致性**：\n   - 确认版本号、兼容区间（如 `engines.reeve`）与跨端协议生成物保持一致，无待同步漂移。\n   - 核对变更日志（`CHANGELOG.md`）或发行说明已如实记录破坏性变更、新增能力与安全修复。\n2. **安全与供应链门禁**：\n   - 确认依赖清单、完整性哈希（`SHA-256` / `integrity`）与权限声明全部最小化且与代码行为一致。\n   - 确认发版产物不包含本地密钥、私有调试配置或未批准的生命周期构建脚本。\n3. **验证与回归覆盖**：\n   - 核对核心单测、集成测试与静态类型/Lint 检查均在最新提交上通过。\n   - 对涉及配置迁移或数据结构升级的改动，验证旧版本数据升级后仍可正常读写。\n4. **文档与示例同步**：\n   - 确认新 CLI 子命令、API 字段或配置项已在 README 与开发者文档中同步更新，且示例项目可直接运行。\n5. **回滚与应急预案**：\n   - 明确本次发布的快速止损路径（回退版本、关闭开关或降级配置）与关键观测指标（错误率、延迟、脱敏运行日志）。\n\n## 输出要求\n逐项标出 `通过` / `待确认` / `阻塞`，并在末尾给出明确的「建议放行」或「暂缓发布并先修复以下阻塞项」结论。"
+    }
+  ]
+}

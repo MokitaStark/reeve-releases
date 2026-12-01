@@ -1,5 +1,6 @@
 {
   "manifestVersion": 1,
+  "contractVersion": 1,
   "id": "nordic-frost-genui-style",
   "name": "北极冰川（示例 GenUI 风格）",
   "version": "1.0.0",
@@ -8,6 +9,7 @@
     "reeve": ">=0.1.020"
   },
   "author": "Reeve Examples",
+  "icon": "icon.svg",
   "description": "Reeve 对话生成式 UI 风格插件官方入门模板，定义清透冷调圆角卡片、平滑曲线图表与浅深双模式色板。",
   "styles": [
     {

@@ -1,5 +1,6 @@
 {
   "manifestVersion": 1,
+  "contractVersion": 1,
   "id": "misty-jade-theme",
   "name": "烟雨青玉（示例主题）",
   "version": "1.0.0",

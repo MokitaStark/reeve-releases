@@ -1,0 +1,5 @@
+{
+  "title": "插件开发入门示例",
+  "description": "提供工作区只读概览、非敏感参数配置与项目开发笔记沉淀工具，示范 ctx.effect 自动资源回收。",
+  "detail": "quick-starter 是零第三方依赖的标准 Worker 插件模板，兼容 Bun 与 Node.js 双运行时。支持只读浏览工作区目录、将 Markdown 笔记写入受控路径，并演示了 configSchema、符号链接防越界与 ctx.effect 生命周期资源自动回收。"
+}

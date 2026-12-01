@@ -1,9 +1,10 @@
 {
   "manifestVersion": 1,
+  "contractVersion": 1,
   "id": "slot-starter",
   "name": "插槽灵感工作台",
   "version": "1.0.0",
-  "description": "Reeve 原生插件槽（Plugin Slots）官方完整示例：演示 7 大插槽渲染、自定义矢量 SVG、表单状态持久化与交互联动。",
+  "description": "Reeve 原生插件槽（Plugin Slots）官方完整示例：演示 7 大插槽渲染、configSchema 动态配置、自定义矢量 SVG、表单状态持久化与交互联动。",
   "kind": "worker",
   "engines": {
     "reeve": ">=0.1.020"
@@ -11,6 +12,37 @@
   "entry": "index.mjs",
   "icon": "icon.svg",
   "permissions": [],
+  "configSchema": {
+    "summary": "配置插槽展示风格与消息收藏条数上限",
+    "fields": [
+      {
+        "key": "defaultNote",
+        "label": "默认便签提示文案",
+        "type": "string",
+        "default": "记录灵感草稿，可随时回填到对话输入框…",
+        "placeholder": "输入默认便签引导语"
+      },
+      {
+        "key": "maxSnippets",
+        "label": "收藏片段展示上限",
+        "type": "number",
+        "min": 1,
+        "max": 20,
+        "default": 3
+      },
+      {
+        "key": "badgeTone",
+        "label": "徽标强调语义色",
+        "type": "select",
+        "default": "accent",
+        "options": [
+          { "value": "accent", "label": "主题强调（accent）" },
+          { "value": "success", "label": "翠绿成功（success）" },
+          { "value": "warning", "label": "琥珀警示（warning）" }
+        ]
+      }
+    ]
+  },
   "tools": [
     {
       "name": "slot_starter_status",

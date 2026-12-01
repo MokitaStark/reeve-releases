@@ -1,0 +1,5 @@
+{
+  "title": "Slot Inspiration Workbench",
+  "description": "Complete native Plugin Slots showcase covering all 7 Reeve UI slots, live configSchema options, inline SVG, and interactive forms.",
+  "detail": "slot-starter demonstrates declarative Liquid Glass UI across all 7 standard slots—composer dock, header utilities, main workspace, sidebar navigation, right panel, conversation starter, and message footer—with stateful dispatch actions."
+}

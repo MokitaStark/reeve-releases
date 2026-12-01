@@ -1,0 +1,5 @@
+{
+  "title": "Quick Starter Plugin",
+  "description": "Minimal Worker plugin template featuring read-only workspace inspection, Markdown note taking, configSchema, and ctx.effect cleanup.",
+  "detail": "quick-starter is a zero-dependency Reeve Worker plugin template compatible with both Bun and Node.js. It demonstrates safe workspace path checks, non-secret runtime settings via configSchema, and automatic LIFO resource cleanup using ctx.effect."
+}

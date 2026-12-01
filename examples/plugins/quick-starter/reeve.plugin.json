@@ -1,18 +1,49 @@
 {
   "manifestVersion": 1,
+  "contractVersion": 1,
   "id": "quick-starter",
   "name": "插件开发入门示例",
   "version": "1.0.0",
-  "description": "Reeve 官方插件编写教程标准示例：演示只读诊断工具、项目工作区路径安全边界校验、生命周期钩子与内置技能。",
+  "description": "Reeve 官方插件编写教程标准示例：演示只读诊断工具、configSchema 运行参数配置、工作区路径安全边界校验、生命周期钩子与内置技能。",
   "kind": "worker",
   "engines": {
     "reeve": ">=0.1.020"
   },
   "entry": "index.mjs",
+  "icon": "icon.svg",
   "permissions": [
     "fs:project-read",
     "fs:project-write"
   ],
+  "configSchema": {
+    "summary": "自定义工作区扫描上限与笔记保存目录（仅存放非敏感运行参数）",
+    "fields": [
+      {
+        "key": "notesDir",
+        "label": "笔记保存目录",
+        "description": "工作区内保存 Markdown 开发笔记的相对目录路径。",
+        "type": "string",
+        "default": ".reeve/notes",
+        "placeholder": ".reeve/notes"
+      },
+      {
+        "key": "maxItems",
+        "label": "单次扫描条目上限",
+        "description": "inspect_workspace 返回的目录条目最大数量。",
+        "type": "number",
+        "min": 10,
+        "max": 500,
+        "default": 100
+      },
+      {
+        "key": "includeHidden",
+        "label": "包含隐藏文件",
+        "description": "是否列出以点号开头的普通文件（始终跳过 .git 与 node_modules）。",
+        "type": "boolean",
+        "default": false
+      }
+    ]
+  },
   "tools": [
     {
       "name": "inspect_workspace",
@@ -31,7 +62,7 @@
     },
     {
       "name": "write_note",
-      "description": "向项目 .reeve/notes/ 目录写入一条 Markdown 开发笔记（演示工作区边界限制）。",
+      "description": "向项目配置的笔记目录（默认 .reeve/notes/）写入一条 Markdown 开发笔记（演示工作区边界限制）。",
       "readOnly": false,
       "inputSchema": {
         "type": "object",
@@ -57,7 +88,7 @@
     {
       "name": "starter-plugin-usage",
       "description": "指导智能体使用 quick-starter 插件检查工作区并记录结构化笔记。",
-      "content": "# quick-starter 插件使用规范\n\n- 浏览项目结构请先调用只读工具 `inspect_workspace`。\n- 需要沉淀调查笔记时再调用 `write_note`，所有笔记安全保存在 `.reeve/notes/` 目录中。"
+      "content": "# quick-starter 插件使用规范\n\n- 浏览项目结构请先调用只读工具 `plugin_quick_starter__inspect_workspace`。\n- 需要沉淀调查笔记时再调用 `plugin_quick_starter__write_note`，所有笔记安全保存在配置的笔记目录（默认 `.reeve/notes/`）中。"
     }
   ]
 }

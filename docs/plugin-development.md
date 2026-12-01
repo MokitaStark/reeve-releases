@@ -21,9 +21,10 @@ npx skills add MokitaStark/reeve-releases --skill reeve-theme-dev
 - **技能目录索引**：
   - [`skills/reeve-plugin-dev`](../skills/reeve-plugin-dev/SKILL.md)：覆盖 `worker` 动态工具插件、`config` 静态插件、7 大原生声明式插件槽（[UI 节点规范](../skills/reeve-plugin-dev/references/plugin-slots-ui.md)）与私有插件市场发布（[安全与市场规范](../skills/reeve-plugin-dev/references/marketplace-and-security.md)）。
   - [`skills/reeve-theme-dev`](../skills/reeve-theme-dev/SKILL.md)：覆盖 `kind: "theme"` 液态玻璃渐变主题插件，以及 `kind: "genui-style"` 对话生成式 UI 视觉风格插件（[GenUI 风格规范](../skills/reeve-theme-dev/references/genui-style-plugins.md)）。
-- **官方入门脚手架模板**：
-  - [`examples/plugins/quick-starter`](../examples/plugins/quick-starter/README.md)：最小 Worker 工具与内置 Skill 示例。
-  - [`examples/plugins/slot-starter`](../examples/plugins/slot-starter/README.md)：一次性挂载全部 7 大原生界面插槽、矢量 SVG 与交互表单的完整示例。
+- **官方入门脚手架模板**（亦可直接通过 `reeve plugin create <id> --template worker|slot|config|theme` 一键生成）：
+  - [`examples/plugins/quick-starter`](../examples/plugins/quick-starter/README.md)：最小 Worker 工具、`configSchema` 非敏感配置与内置 Skill 示例。
+  - [`examples/plugins/slot-starter`](../examples/plugins/slot-starter/README.md)：一次性挂载全部 7 大原生界面插槽、矢量 SVG、`configSchema` 与交互表单的完整示例。
+  - [`examples/plugins/config-starter`](../examples/plugins/config-starter/README.md)：零代码、零进程、零权限声明的纯声明式配置型插件（`kind: "config"`，静态快捷插槽 + 工程 Skills）示例。
   - [`examples/plugins/theme-starter`](../examples/plugins/theme-starter/README.md)：双模式渐变与液态玻璃外观主题示例。
   - [`examples/plugins/genui-style-starter`](../examples/plugins/genui-style-starter/README.md)：对话生成式 UI 卡片、图表色板与几何圆角风格插件示例。
 
@@ -75,6 +76,7 @@ Reeve 支持四类 `reeve.plugin.json` 清单形态：
 ```json
 {
   "manifestVersion": 1,
+  "contractVersion": 1,
   "id": "quick-starter",
   "name": "插件开发入门示例",
   "version": "1.0.0",
@@ -84,8 +86,16 @@ Reeve 支持四类 `reeve.plugin.json` 清单形态：
     "reeve": ">=0.1.020"
   },
   "entry": "index.mjs",
-  "releaseNotes": "初始版本：支持工作区只读概览与开发笔记沉淀",
+  "icon": "icon.svg",
+  "releaseNotes": "初始版本：支持工作区只读概览、configSchema 参数配置与开发笔记沉淀",
   "permissions": ["fs:project-read", "fs:project-write"],
+  "configSchema": {
+    "summary": "自定义笔记保存目录与单次列举条目上限（非敏感参数）",
+    "fields": [
+      { "key": "notesDir", "label": "笔记目录", "type": "string", "default": ".reeve/notes" },
+      { "key": "maxItems", "label": "最大列举条数", "type": "number", "min": 10, "max": 500, "default": 100 }
+    ]
+  },
   "tools": [
     {
       "name": "inspect_workspace",
@@ -203,19 +213,124 @@ export const tools = {
 
 ---
 
-## 七、本地测试、安全红线与私有市场发布
+## 七、开发者 CLI、开发态热重载、测试辅助库与 `npm:` 供应链安全
 
-1. **版本兼容声明（`engines.reeve`）**：
-   - 所有类型插件（`worker` / `config` / `theme` / `genui-style`）均推荐在 `reeve.plugin.json` 中声明 `"manifestVersion": 1` 与 `"engines": { "reeve": ">=0.1.020" }`（支持 `>=`、`<=`、`>`、`<`、`=`、`^`、`~`、`0.1.x`、`*`、空格/逗号与逻辑及 `||` 或逻辑）；
-   - 安装或市场升级时宿主会自动执行版本兼容性校验，若不兼容当前宿主版本将返回 `INCOMPATIBLE_REEVE_VERSION` 并阻止误装。
-2. **安全开发红线**：
-   - 严禁将 API Key / Token 明文写入工作区配置文件，返回结果须主动遮蔽敏感凭据字段；
+### 1. 官方开发者 CLI（`reeve plugin ...`）
+
+使用内置 `reeve plugin` 命令组可完成脚手架创建、离线静态校验、开发态热重载链接与脱敏运行日志排查（联机命令默认 `--scope @reeve`，支持 `--token` 或环境变量 `REEVE_TOKEN`；除 `create` 外均支持 `--json`）：
+
+| 子命令 | 用途与常用选项 |
+| --- | --- |
+| `reeve plugin create <id>` | 生成标准插件脚手架：`--template worker\|slot\|config\|theme`、`--dir <path>`、`--name <title>`、`--force` |
+| `reeve plugin verify [dir]` | 本地离线校验（默认 `.`）清单、`contractVersion`、`configSchema`、`auth`、图标安全、权限风险分级与确定性 SHA-256：`--json`（失败非零退出） |
+| `reeve plugin link [dir]` | 将本地目录（默认 `.`）以开发态链接至本机 Reeve 并开启自动源码热重载：`--approve-permissions <p1,p2>`、`--scope @reeve\|<projectId>`、`--server <url>`、`--token <token>`、`--json` |
+| `reeve plugin inspect [id]` | 查看插件列表（省略 `id`）或单个插件详情（传实体 ID 或 `manifest.id`）；文本模式展示名称、ID、版本类型、状态、来源、开发目录、SHA-256 与声明权限，`--json` 输出完整协议字段：`--scope`、`--server`、`--token`、`--json` |
+| `reeve plugin logs <id>` | 拉取插件脱敏运行日志（`stderr` / `lifecycle` / `reload`）：`--limit <n>`（`1..200`）、`--follow`、`--interval <duration>`（默认 `1s`）、`--scope`、`--server`、`--token`、`--json` |
+| `reeve plugin reload <id>` | 立即重同步开发态源码并无中断热重载 Worker：`--scope`、`--server`、`--token`、`--json` |
+
+```bash
+# 快速开发调试闭环（worker 模板默认声明 fs:project-read 权限，链接时需显式批准）
+reeve plugin create my-plugin --template worker --name "我的插件" --dir ./my-plugin
+reeve plugin verify ./my-plugin
+export REEVE_TOKEN="<your-auth-token>"
+reeve plugin link ./my-plugin --approve-permissions fs:project-read --scope @reeve --server http://127.0.0.1:8791
+reeve plugin inspect my-plugin --json --scope @reeve
+reeve plugin logs my-plugin --follow --interval 1s --scope @reeve
+```
+
+### 2. 开发态自动热重载与脱敏运行日志
+
+- **开发态链接（`POST /api/projects/{projectId}/plugins/dev/link`）**：接受 `{ path, approvedPermissions?, requirePermissionApproval? }`（HTTP 默认强制权限审批，未批准返回 `409 PERMISSION_APPROVAL_REQUIRED`）。成功后标记 `devMode: true` 与 `devSourcePath`，宿主启动 **800ms 防抖**文件指纹监听（忽略 `.git`/`node_modules`/`.backups`/`*.test.mjs`），编辑保存后自动同步并无中断热重载 Worker；桌面端插件卡片同步展示 `DEV` 徽章与监听路径。
+- **手动热重载（`POST /api/projects/{projectId}/plugins/{id}/reload`）**：开发态插件先重同步最新源码再原子重启 Worker，普通启用插件直接热重载（支持从 `failed` 异常态直接热重载恢复）。
+- **脱敏运行日志（`GET /api/projects/{projectId}/plugins/{id}/logs?limit=100`）**：仅限本机桌面端/CLI 访问（远程配对设备禁止访问），返回 `PluginLogsResponse { pluginId, running, entries: [{ timestamp, level, source, message }] }`，保留最近 **200 条** 环形缓冲，入队与读取双重执行密钥脱敏，绝不暴露 Token 或凭据明文。
+
+### 3. `npm:` 包安装与 `approvedBuilds` 供应链安全门禁
+
+`POST /api/projects/{projectId}/plugins/install`（及桌面端安装弹窗）除本地目录与 `.zip`/`.tar.gz`/`.tgz` 压缩包外，还支持以 `npm:<pkg>`、`npm:@scope/pkg` 或 `npm:@scope/pkg@1.2.3` 规格从 npm Registry 安装插件：
+
+- **完整性、协议与边界强校验**：拉取元数据并强制校验 `dist.integrity`（W3C SRI 最强算法）与 `dist.shasum`（缺失或篡改返回 HTTP `422 PLUGIN_INTEGRITY_MISMATCH`）；限制包体 ≤ 20 MiB 并封堵私网/回环 SSRF 与符号链接；严格拒绝 `dependencies`/`optionalDependencies` 中的 `git+`、`github:`、`file:`、`link:`、`http:`、`https:`、`npm:` 等非标准 Registry 依赖协议。
+- **顶层构建脚本审批门禁（`409 BUILD_APPROVAL_REQUIRED`）与权限前置**：仅审计插件**顶层包自身** `package.json` 的 `preinstall`/`install`/`postinstall`/`prepare` 生命周期脚本，**所有传递依赖安装始终强制带 `--ignore-scripts` 绝不静默执行**；且未获权限批准（`409 PERMISSION_APPROVAL_REQUIRED`）前绝不执行依赖安装或构建脚本：
+  - **推荐：跳过构建脚本安全安装**：重试传 `"ignoreBuildScripts": true`（后台以 `npm install --omit=dev --ignore-scripts --no-audit --no-fund` 隔离安装，清理 `node_modules/.bin` 并剥离符号链接）；
+  - **显式信任：批准顶层构建脚本**：重试传 `"approvedBuilds": ["<packageName>@<packageVersion>"]`（先 `--ignore-scripts` 安装依赖，再在经黑名单脱敏的隔离环境——剥离宿主敏感变量、`REEVE_*`、`NPM_TOKEN`/`NPM_CONFIG_*` 且绝不透传 Vault 密钥——限时 90s 受控执行获批的顶层包脚本）。
+- **升级与回滚依赖保持**：`npm:` 插件覆盖升级备份与一键回滚均完整保留并复核净化后的 `node_modules` 依赖目录。
+
+### 4. 官方插件测试辅助库 `@reeve/plugin-test`
+
+源码仓库提供零第三方依赖的官方测试辅助库 `@reeve/plugin-test`（目前随源码仓库位于 `packages/plugin-test/`，尚未独立发布至公共 npm，仓库内请通过相对路径或 workspace 别名引入，兼容 Bun 与纯 Node.js ESM），内置 6 组核心能力：
+
+| 辅助 API | 说明 |
+| --- | --- |
+| `createMockContext(overrides)` | 构造标准上下文（空原型 `config`、内存 KV `storage`、不污染 `stdout` 的结构化 `log`，以及同源 `ctx.effect` / `ctx.onDispose` 与**仅限单元测试使用的 `ctx.dispose()`**） |
+| `createTempWorkspace(files)` | 在 `os.tmpdir()` 安全创建临时测试项目目录（内置路径穿越与越界符号链接防护） |
+| `createMockHttpServer(handler)` | 启动 `127.0.0.1:0` 本地 Mock HTTP 服务并收集请求历史，关闭时彻底销毁连接 |
+| `runWorkerIPC(pluginDir, steps, opts)` | 拉起纯 `node` 子进程真实跑通 Reeve JSON-Line 协议往返（含 `activate` 失败回滚与 `ctx.effect`/`ctx.onDispose` LIFO 回收），自动捕获任何 `console.log` `stdout` 污染 |
+| `assertValidPlugin(pluginDir, opts)` / `computePluginDirSha256(pluginDir)` | 离线一站式校验清单、`contractVersion`、`engines.reeve`、工具与 `mod.slots[id]` 导出对齐、`configSchema` 安全、SVG 净化（含空壳与 `<use>` ≤ 32 拦截）、最多 8 种 BCP-47 `locale/*.json`、`docs/DETAIL.md` 严格 UTF-8、`previews`（SVG 安全 + 位图魔数与 4096×4096 / ≤ 1600 万像素护栏）、`dependencies` 依赖规范、零 `.env*`/零符号链接及确定性目录 SHA-256 |
+| `assertNoSecretLeak(payload, secrets, opts)` | 深度检查返回结果、错误链（含 `Error.cause`）与日志，拦截明文、URL 编码、JSON 转义及可选 Base64 密钥泄露 |
+
+```javascript
+// 在 Reeve 源码仓库内直接按相对路径引入（若已配置本地 workspace 映射，也可改为 '@reeve/plugin-test'）
+import {
+  assertNoSecretLeak,
+  assertValidPlugin,
+  createMockContext,
+  createTempWorkspace,
+  runWorkerIPC,
+} from '../../packages/plugin-test/index.mjs';
+
+const report = await assertValidPlugin('./my-plugin', { requireContractVersion: true });
+const ws = createTempWorkspace({ 'README.md': '# Hello\n' });
+try {
+  const ctx = createMockContext({ project: { rootPath: ws.rootPath } });
+  const cancel = ctx.effect(() => () => { /* 释放内存缓存或监听器 */ });
+  // 注：ctx.dispose() 仅存在于 createMockContext 测试对象上，用于模拟插件停用收尾；真实宿主不注入，业务代码严禁调用
+  await ctx.dispose();
+
+  const ipc = await runWorkerIPC(
+    './my-plugin',
+    [{ type: 'call_tool', name: 'inspect_workspace', args: {} }],
+    { workspaceDir: ws.rootPath, config: { maxItems: 50 } },
+  );
+  assertNoSecretLeak(ipc.results, ['test-secret-token']);
+} finally {
+  ws.cleanup();
+}
+```
+
+### 5. 多语言元数据、富详情预览、`ctx.effect` 资源回收与插件间依赖
+
+1. **多语言元数据（`locale/*.json`，最多 8 种 BCP-47 语言）**：
+   - 在插件根目录提供常规 UTF-8 JSON 文件 `locale/*.json`（支持 `zh.json`、`en.json`、`zh-CN.json`、`en-US.json`、`ja.json` 等合法 BCP-47 标签并规范化区域子标签大小写，最多 8 种；禁符号链接、单文件 ≤ `32 KiB`），包含 `{ "title", "description", "detail" }`（禁 `\x00` 空字节，按 `trim()` 校验上限分别为 `120B` / `1000B` / `16 KiB`）。列表接口轻量透传 `title`/`description`，桌面端按界面语言自动切换，缺失时回退清单默认字段。
+2. **富详情文档与静态预览图（先看后装）**：
+   - 提供 `docs/DETAIL.md`（优先，常规文件、严格 UTF-8 且禁 `\x00`、≤ `128 KiB`）或 `README.md` 展示结构化详情说明，在 `reeve.plugin.json` 中通过 `"previews": ["previews/panel.svg"]` 声明最多 4 张静态预览图：`.svg` ≤ `256 KiB` 经安全净化（强制保留有效绘制图形、禁 `<!DOCTYPE`/`<animate*>`/`<set>`/`<image>`/外部 `href`、总元素 ≤ 2000、`<use>` ≤ 32）；`.png`/`.jpg`/`.jpeg`/`.webp` ≤ `512 KiB` 经魔数校验与**最高 4096×4096（≤ 1600 万像素）解压炸弹护栏**校验。
+   - 宿主提供两个按需详情端点：`GET /api/projects/{projectId}/plugins/{id}/detail`（已安装插件）与 `GET /api/extensions/marketplace/{id}/detail?sourceId=...&projectId=...`（市场插件未安装即可先预览）。
+3. **框架级 `ctx.effect` / `ctx.onDispose` 自动资源回收**：
+   - 在 `activate(ctx)`（或工具/插槽回调）中通过 `ctx.effect(fn)`（支持同步/异步返回清理函数）或 `ctx.onDispose(cleanupFn)` 登记可回收资源，两者均返回**幂等的异步 `cancel()` 函数（返回 `Promise<void>`）**；
+   - `activate()` 抛错失败时宿主自动回滚已注册清理钩子；插件关闭或热重载时，宿主先执行 `deactivate()` 再按 **LIFO 逆序**依次调用全部清理钩子（单项异常捕获记录至 `stderr` 绝不阻断其余清理，单步与总预算受 `2s` 上限保护）；
+   - **严禁误用提示**：真实 Go 宿主**不会向插件注入 `ctx.dispose()`**；`@reeve/plugin-test` 中 `createMockContext()` 提供的 `ctx.dispose()` 仅限单元测试模拟停用与收尾验证，插件业务代码严禁调用 `ctx.dispose()`。
+4. **插件间声明式依赖（`manifest.dependencies`）**：
+   - 通过 `dependencies: [{ pluginId, versionRange?, optional? }]`（最多 16 项、禁自依赖、合法 SemVer 区间）声明前置插件依赖；
+   - 宿主在项目与全局 `@reeve` 作用域仅沿强依赖（`optional: false`）检测循环依赖（**可选依赖 `optional: true` 不触发循环依赖阻断，也不计入上游 `dependedBy` 告警**）；在缺少强依赖或版本不满足时优雅置为等待态并填充 `Plugin.missingDependencies`（桌面端区分已满足/待启用/需升级/需安装四态并支持一键跳转），停用或卸载被强依赖的基础插件时提醒受影响的下游插件并自动刷新状态。
+
+---
+
+## 八、安全红线、本地测试与私有市场发布
+
+1. **版本兼容与契约版本声明（`engines.reeve` & `contractVersion`）**：
+   - 所有类型插件（`worker` / `config` / `theme` / `genui-style`）均推荐在 `reeve.plugin.json` 中声明 `"manifestVersion": 1`、`"contractVersion": 1` 与 `"engines": { "reeve": ">=0.1.020" }`（支持 `>=`、`<=`、`>`、`<`、`=`、`^`、`~`、`0.1.x`、`*`、空格/逗号与逻辑及 `||` 或逻辑）；
+   - 安装或市场升级时宿主会自动校验契约版本与宿主版本区间：不兼容宿主版本返回 `INCOMPATIBLE_REEVE_VERSION`，超出支持的契约版本返回 `INCOMPATIBLE_PLUGIN_CONTRACT`（HTTP 400）。
+2. **安全开发红线、权限分级审批、通用配置（`configSchema`）与统一账号授权（`manifest.auth`）**：
+   - 严禁将 API Key / Token 明文写入工作区配置文件或放入 `configSchema`；返回结果须主动遮蔽敏感凭据字段；
+   - **非敏感运行参数**（超时、分页上限、开关、默认方言等）请声明在 `manifest.configSchema`（支持 `string` / `number` / `boolean` / `select`，自动渲染桌面配置表单并持久保存于独立 `plugin_configs` 表，升级/回滚绝不覆盖用户配置），插件在 `activate(ctx)`、`tools` 与 `slots` 中通过 `ctx.config` 读取实时配置；
+   - **第三方平台鉴权凭据**请声明在 `manifest.auth`（支持 `cli_session` / `oauth2` / `token`）；环境变量注入严格遵循 **`auth Vault/OAuth > plugin config env > auth CLI > host env`** 优先级且单插件隔离，凭据或配置更新后自动无中断热重载 Worker；
+   - **权限分级审批与包完整性校验**：市场条目按声明权限自动标注风险等级（`low` / `medium` / `high`），安装或升级新增权限支持交互审批（`PERMISSION_APPROVAL_REQUIRED`，HTTP 409），安装时自动计算并校验确定性目录 SHA-256（篡改拦截返回 `PLUGIN_INTEGRITY_MISMATCH`，HTTP 422）；
+   - **升级自动备份与一键回滚**：覆盖升级前自动备份旧版本快照（保留最近 2 份），可通过桌面端或 `POST /api/projects/{projectId}/plugins/{id}/rollback` 一键原子回滚并保留用户配置与授权凭据；
    - 外部带鉴权 HTTP 请求务必设置 `redirect: 'error'`，并禁止通过工具参数动态覆写鉴权目标域名；
    - 标记 `readOnly: true` 的工具严禁产生任何写副作用。
 3. **本地导入与单元测试**：
-   - 支持直接导入插件目录、`reeve.plugin.json` 或本地 `.zip` / `.tar.gz` / `.tgz` 压缩包（上限 20 MB，严格拦截符号链接与路径穿越）；
+   - 支持直接导入插件目录、`reeve.plugin.json`、本地 `.zip` / `.tar.gz` / `.tgz` 压缩包（上限 20 MB，严格拦截符号链接与路径穿越）或 `npm:<pkg>[@<version>]`；
+   - 官方示例模板均保持零外部依赖，可直接独立运行全部单测：
    ```bash
-   bun test ./examples/plugins/quick-starter ./examples/plugins/slot-starter ./examples/plugins/theme-starter ./examples/plugins/genui-style-starter
+   bun test ./examples/plugins/quick-starter ./examples/plugins/slot-starter ./examples/plugins/config-starter ./examples/plugins/theme-starter ./examples/plugins/genui-style-starter
    ```
 4. **搭建团队插件市场（`registry.json`）与远端仓库订阅**：
    将 `registry.json`（推荐包含 `reeveVersion`、`releaseNotes`、`updatedAt`、`slotsCount` 字段）与插件目录或 `.tar.gz`/`.zip` 压缩包（附 64 位 `sha256` 校验摘要）托管在共享目录、内网静态站点、GitHub Releases 或直接托管为 GitHub 仓库（支持直接填入 `https://github.com/<owner>/<repo>` 或子目录 `blob/<branch>/.../registry.json` 地址，Reeve 会按目标子目录安全定向提取安装包）。官方市场内置直连 `MokitaStark/reeve-plugins` 公开仓库，在 **「设置 → 插件 → 已安装」** 点击 **「检查更新」** 即可一键检测并升级新版。详细字段规范见 [`marketplace-and-security.md`](../skills/reeve-plugin-dev/references/marketplace-and-security.md)。

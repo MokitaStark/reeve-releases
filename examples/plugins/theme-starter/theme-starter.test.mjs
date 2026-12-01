@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const ALLOWED_TOP_KEYS = new Set([
   'manifestVersion',
+  'contractVersion',
   'id',
   'name',
   'version',
@@ -48,6 +49,7 @@ describe('theme-starter manifest validation', () => {
       expect(ALLOWED_TOP_KEYS.has(key)).toBe(true);
     }
     expect(manifest.manifestVersion).toBe(1);
+    expect(manifest.contractVersion).toBe(1);
     expect(manifest.kind).toBe('theme');
     expect(manifest.id).toMatch(/^[a-z0-9][a-z0-9-]{0,63}$/);
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+/);

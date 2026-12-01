@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const ALLOWED_TOP_KEYS = new Set([
   'manifestVersion',
+  'contractVersion',
   'id',
   'name',
   'version',
@@ -40,7 +41,12 @@ describe('genui-style-starter manifest validation', () => {
       expect(ALLOWED_TOP_KEYS.has(key)).toBe(true);
     }
     expect(manifest.manifestVersion).toBe(1);
+    expect(manifest.contractVersion).toBe(1);
     expect(manifest.kind).toBe('genui-style');
+    expect(manifest.icon).toBe('icon.svg');
+    const iconSvg = readFileSync(path.join(import.meta.dir, manifest.icon), 'utf8');
+    expect(iconSvg).toContain('xmlns="http://www.w3.org/2000/svg"');
+    expect(iconSvg).not.toMatch(/<script|<style|foreignObject|on[a-z]+\s*=/i);
     expect(manifest.id).toMatch(/^[a-z0-9][a-z0-9-]{0,63}$/);
     expect(typeof manifest.engines?.reeve).toBe('string');
     expect(manifest.engines.reeve.trim().length).toBeGreaterThan(0);

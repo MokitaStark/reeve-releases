@@ -7,6 +7,22 @@ const runtimeIdeas = [
 ];
 
 const collectedSnippets = [];
+let activatedConfig = Object.create(null);
+
+function parseClampedInt(raw, fallback, min, max) {
+  if (
+    raw === null ||
+    raw === undefined ||
+    typeof raw === 'boolean' ||
+    typeof raw === 'object' ||
+    (typeof raw === 'string' && raw.trim() === '')
+  ) {
+    return fallback;
+  }
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(Math.max(Math.trunc(num), min), max);
+}
 
 function escapeXml(str) {
   return String(str || '')
@@ -26,13 +42,28 @@ function buildPulseSparkSVG(ratio) {
 </svg>`;
 }
 
-function normalizedState(rawState) {
+function readSlotConfig(ctx) {
+  const cfg = {
+    ...activatedConfig,
+    ...(ctx?.config && typeof ctx.config === 'object' ? ctx.config : {}),
+  };
+  const allowedTones = new Set(['accent', 'success', 'warning']);
+  const tone = allowedTones.has(cfg.badgeTone) ? cfg.badgeTone : 'accent';
+  const maxSnippets = parseClampedInt(cfg.maxSnippets, 3, 1, 20);
+  const defaultNote =
+    typeof cfg.defaultNote === 'string' && cfg.defaultNote.trim()
+      ? cfg.defaultNote
+      : '记录灵感草稿，可随时回填到对话输入框…';
+  return { badgeTone: tone, maxSnippets, defaultNote };
+}
+
+function normalizedState(rawState, cfg = null) {
   const state = rawState && typeof rawState === 'object' ? { ...rawState } : {};
   if (typeof state.pulseCount !== 'number' || Number.isNaN(state.pulseCount)) {
     state.pulseCount = collectedSnippets.length;
   }
   if (typeof state.noteText !== 'string') {
-    state.noteText = '记录灵感草稿，可随时回填到对话输入框…';
+    state.noteText = cfg?.defaultNote || '记录灵感草稿，可随时回填到对话输入框…';
   }
   if (!Array.isArray(state.ideas)) {
     state.ideas = runtimeIdeas.map((item) => ({ ...item }));
@@ -40,12 +71,16 @@ function normalizedState(rawState) {
   return state;
 }
 
-export async function activate() {
-  // 无后台常驻资源需初始化，保持轻量就绪即可
+export async function activate(ctx) {
+  const next = Object.create(null);
+  if (ctx?.config && typeof ctx.config === 'object') {
+    Object.assign(next, ctx.config);
+  }
+  activatedConfig = next;
 }
 
 export async function deactivate() {
-  // 退出时无需额外清理
+  activatedConfig = Object.create(null);
 }
 
 export const tools = {
@@ -70,7 +105,8 @@ export const tools = {
 };
 
 export async function renderSlot(slotId, ctx = {}) {
-  const state = normalizedState(ctx.state);
+  const cfg = readSlotConfig(ctx);
+  const state = normalizedState(ctx.state, cfg);
   const doneCount = state.ideas.filter((i) => i.done).length;
   const totalCount = Math.max(1, state.ideas.length);
   const ratio = doneCount / totalCount;
@@ -93,7 +129,7 @@ export async function renderSlot(slotId, ctx = {}) {
               height: 18,
               svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="#3b82f6" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/></svg>',
             },
-            { type: 'badge', text: `灵感 ${doneCount}/${state.ideas.length}`, tone: 'accent' },
+            { type: 'badge', text: `灵感 ${doneCount}/${state.ideas.length}`, tone: cfg.badgeTone },
             {
               type: 'button',
               label: '填入评审提示',
@@ -248,7 +284,7 @@ export async function renderSlot(slotId, ctx = {}) {
               type: 'collapsible',
               title: '最近收藏的消息片段',
               children: collectedSnippets.length
-                ? collectedSnippets.slice(-3).map((snip, idx) => ({
+                ? collectedSnippets.slice(-cfg.maxSnippets).map((snip, idx) => ({
                     type: 'code',
                     key: `snip-${idx}`,
                     language: escapeXml(snip.conversationId || 'message'),
@@ -364,7 +400,8 @@ export async function renderSlot(slotId, ctx = {}) {
 }
 
 export async function onSlotAction(slotId, handler, payload = {}, ctx = {}) {
-  const state = normalizedState(ctx.state);
+  const cfg = readSlotConfig(ctx);
+  const state = normalizedState(ctx.state, cfg);
 
   switch (handler) {
     case 'bump_pulse': {
