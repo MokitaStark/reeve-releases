@@ -1,37 +1,83 @@
+<div align="center">
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/logo/reeve-logo-dark.png" />
   <source media="(prefers-color-scheme: light)" srcset="assets/logo/reeve-logo.png" />
-  <img src="assets/logo/reeve-logo.png" alt="Reeve" width="440" />
+  <img src="assets/logo/reeve-logo.png" alt="Reeve" width="380" />
 </picture>
 
-# Reeve · 原生多智能体工程与个人工作台
+# Reeve
 
-**Reeve** 是一款本地优先（Local-First）、采用 **Apple 原生液态玻璃（Liquid Glass）** 设计语言的跨平台多智能体桌面工作台。它将**多智能体自动编排（Orchestrator）**、**跨智能体实时共享黑板**、**Aide 个人知识与灵感空间**、**全栈宿主机工程套件**、**LoopForge 2D 自动化流程画布**、**移动端远程协同控制台**与**原生声明式插件生态**融为一体——让你既能随时开启多角色智囊团头脑风暴，又能指挥一支纪律严明的 AI 工程团队在隔离 Git Worktree 沙箱中并行编码、交叉验收并安全交付。
+### 原生多智能体工程工作台与 Production Agent Harness
 
-安装包已完整内置原生后台守护引擎与本地 SQLite 数据库，**零外部运行时依赖，安装后直接打开即可使用**。
+<p>
+  <a href="https://github.com/MokitaStark/reeve-releases/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.036-2563eb?style=flat-square" alt="Latest Release v0.1.036" /></a>
+  <a href="https://usereeve.si"><img src="https://img.shields.io/badge/website-usereeve.si-18181b?style=flat-square" alt="Official Website" /></a>
+  <a href="https://github.com/MokitaStark/reeve-plugins"><img src="https://img.shields.io/badge/plugins-85%20built--in-059669?style=flat-square" alt="85 Official Plugins" /></a>
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-52525b?style=flat-square" alt="Cross-platform" />
+  <img src="https://img.shields.io/badge/languages-11%20locales-7c3aed?style=flat-square" alt="11 Languages" />
+  <a href="update.pub"><img src="https://img.shields.io/badge/signature-Ed25519%20Verified-0d9488?style=flat-square" alt="Ed25519 Verified" /></a>
+</p>
 
-> **仓库说明**：本仓库（[`MokitaStark/reeve-releases`](https://github.com/MokitaStark/reeve-releases)）是 Reeve 的**官方公开发布与插件生态中心**，提供经 Ed25519 数字签名的跨平台安装包、一键环境检测安装脚本、自动更新公钥，以及面向开发者的**官方插件编写 AI 技能包（Skills）、开发文档与示例模板**。
+<p>
+  <a href="https://usereeve.si"><strong>官方网站</strong></a> ·
+  <a href="https://github.com/MokitaStark/reeve-releases/releases/latest"><strong>下载安装包</strong></a> ·
+  <a href="https://usereeve.si/zh/docs"><strong>使用文档</strong></a> ·
+  <a href="https://usereeve.si/zh/plugins"><strong>插件生态</strong></a> ·
+  <a href="#magpie-本地网关快速接入"><strong>Magpie 接入</strong></a> ·
+  <a href="CHANGELOG.md"><strong>更新日志</strong></a> ·
+  <a href="https://github.com/MokitaStark/reeve-releases/issues"><strong>问题反馈</strong></a>
+</p>
 
-- **官方网站**：[**`https://usereeve.si`**](https://usereeve.si)
-- **当前最新版本**：**`v0.1.036`**（[查看更新日志](CHANGELOG.md) · [前往 Releases 下载页](https://github.com/MokitaStark/reeve-releases/releases/latest) · [插件编写指南与 Skills](#插件编写指南与-ai-技能包skills)）
+<br />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://usereeve.si/assets/shots/swarm-panel-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="https://usereeve.si/assets/shots/swarm-panel-light.webp" />
+  <img src="https://usereeve.si/assets/shots/swarm-panel-dark.webp" alt="Reeve 原生多智能体工作台实机界面" width="100%" />
+</picture>
+
+</div>
+
+---
+
+**Reeve** 不是简单的多模型聊天套壳，而是内置在 **Go / MyGo 原生桌面（零 Electron）** 中的**生产级 Multi-Agent Harness 与个人工作台**。它在同一工作区内将**云端模型 API 与本机 Agent CLI 同权混编**，把**多智能体并发与 Git Worktree 沙箱**、**OS 级内核隔离**、**全屏 Design Studio**、**跨项目双向闭环看板**、**Aide 个人知识空间**、**LoopForge 2D 自动化画布**以及 **85 款官方原生插件**融为一体——让每一个 Agent 的行动都有边界、可观测、可验证、可回滚。
+
+安装包已完整内置原生 Go 后台守护引擎与本地 SQLite 数据库，**零外部运行时依赖，安装后双击即用**。
+
+| 原生性能与架构 | OS 级纵深隔离 | 模型与 CLI 无锁定 | 生态与全球化 |
+| --- | --- | --- | --- |
+| Go / MyGo 原生界面（零 Electron）<br>稳态帧构建 `< 1ms`，内嵌 SQLite | macOS Seatbelt / Linux `bwrap` + Landlock / Windows 三档沙箱 + 每轮自动检查点 | 11 款内置模型提供商 + 自定义网关<br>20 款官方品牌图标本机 CLI（ACP / PTY） | **85 款**官方内置插件与主题（7 大原生插槽）<br>**11 国语言**无重启即时热切换 |
+
+> **关于本仓库**：[`MokitaStark/reeve-releases`](https://github.com/MokitaStark/reeve-releases) 是 Reeve 的**官方公开发布与开发者门户**，提供全平台 Ed25519 签名安装包、一键环境检测安装脚本、验签公钥 [`update.pub`](update.pub)、官方插件编写 AI Skills、完整开发手册与 5 套可运行脚手架模板。
 
 ---
 
 ## 目录
 
-- [一键安装与环境检测](#一键安装与环境检测安装即用)
+- [一键验签安装与全平台下载](#一键验签安装与全平台下载)
+- [支持的模型提供商、本机 Agent CLI 与 Magpie 接入](#支持的模型提供商本机-agent-cli-与-magpie-接入)
 - [核心能力全景](#核心能力全景)
-- [插件编写指南与 AI 技能包（Skills）](#插件编写指南与-ai-技能包skills)
-- [快速上手](#快速上手3-步开启多智能体协作)
-- [安全验签与平滑自动更新](#安全验签与平滑自动更新)
+  - [1. Production Agent Harness：多智能体、Worktree 与 OS 沙箱](#1-production-agent-harness多智能体worktree-与-os-沙箱)
+  - [2. 全屏 Design Studio：无限画布与实时代码预览](#2-全屏-design-studio无限画布与实时代码预览)
+  - [3. 跨项目双向闭环看板与 LoopForge 2D 自动化画布](#3-跨项目双向闭环看板与-loopforge-2d-自动化画布)
+  - [4. Aide 个人空间、原生 GenUI、11 国语言与远程协同](#4-aide-个人空间原生-genui11-国语言与远程协同)
+  - [5. 全栈宿主机工程工具箱](#5-全栈宿主机工程工具箱)
+- [插件生态 v2、官方 CLI、AI Skills 与社区投稿](#插件生态-v2官方-cliai-skills-与社区投稿)
+- [核心斜杠指令与快捷键速查](#核心斜杠指令与快捷键速查)
+- [3 步快速上手](#3-步快速上手)
+- [Ed25519 数字签名校验与免限流更新](#ed25519-数字签名校验与免限流更新)
+- [官方生态仓库导航](#官方生态仓库导航)
 
 ---
 
-## 一键安装与环境检测（安装即用）
+## 一键验签安装与全平台下载
 
-Reeve 提供跨平台**宿主机环境自动诊断与一键验签安装脚本**。脚本会自动识别操作系统与芯片架构、检测本机可选工具链（Git、Ripgrep、Node/Bun、Chrome/Chromium 与外部编码 CLI）、使用内置 Ed25519 公钥校验发布清单签名，并自动安装最新版 Reeve 桌面客户端。
+Reeve 提供跨平台**宿主机环境诊断与一键验签安装脚本**：自动识别操作系统与芯片架构、检测本机可选工具链（Git / Ripgrep / Node / Bun / Chrome / 外部编码 CLI）、使用内置 Ed25519 公钥校验发布清单签名，并安装最新版 Reeve 桌面客户端。
 
-### 方式一：命令行一键检测并安装（推荐）
+- **当前最新版本**：**`v0.1.036`**（[查看完整更新日志](CHANGELOG.md) · [前往 Releases 下载页](https://github.com/MokitaStark/reeve-releases/releases/latest)）
+
+### 方式一：命令行一键检测并验签安装（推荐）
 
 #### macOS（Apple Silicon M1–M4）与 Linux（x86_64）
 
@@ -42,7 +88,7 @@ curl -fsSL https://github.com/MokitaStark/reeve-releases/releases/latest/downloa
 进阶选项：
 
 ```bash
-# 自动调用系统包管理器（brew / apt / dnf / pacman）补齐缺失推荐工具（git / rg / node / Linux GTK4）后安装 Reeve
+# 自动通过系统包管理器（brew / apt / dnf / pacman）补齐缺失推荐工具（git / rg / node / Linux GTK4）后安装
 curl -fsSL https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.sh | sh -s -- --install-deps
 
 # 仅执行宿主机环境诊断（不下载安装）
@@ -58,15 +104,13 @@ curl -fsSL https://github.com/MokitaStark/reeve-releases/releases/latest/downloa
 irm https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.ps1 | iex
 ```
 
-如需在 Windows 下通过 `winget` 自动补齐缺失的 Git、Ripgrep 与 Node.js 环境：
+如需通过 `winget` 自动补齐缺失的 Git、Ripgrep 与 Node.js 环境：
 
 ```powershell
 $env:REEVE_INSTALL_DEPS="1"; irm https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.ps1 | iex
 ```
 
-### 方式二：直接下载官方签名安装包
-
-您也可以前往 [**Releases 下载页**](https://github.com/MokitaStark/reeve-releases/releases/latest) 直接下载对应平台的安装包：
+### 方式二：直接下载官方签名安装包（`v0.1.036`）
 
 | 平台与架构 | 官方安装包直链（`v0.1.036`） | 安装说明 |
 | --- | --- | --- |
@@ -77,44 +121,133 @@ $env:REEVE_INSTALL_DEPS="1"; irm https://github.com/MokitaStark/reeve-releases/r
 
 ---
 
-## 核心能力全景
+## 支持的模型提供商、本机 Agent CLI 与 Magpie 接入
 
-### 1. 内置多智能体编排器与 Git Worktree 并发沙箱
-告别繁琐的手动预建角色，Reeve 将多智能体编排器直接集成在输入框底部的选择器与 `/` 斜杠指令中：
+Reeve 坚持 **BYOK / BYOA（自带密钥与本机订阅，零厂商锁定）**，内置多阶段模型编排器（可为 `plan` / `execute` / `test` 分别指派不同模型）并统一纳管本机 Agent CLI 实时用量与额度窗口：
 
-- **自动编排器（`/orchestrator`）**：主控模型根据任务复杂度动态决策——简单问答直接响应；复杂工程自动按需创建专业角色（架构师、前后端、测试、安全审查）并委派协同。
-- **蜂群并行（`/swarm`）+ 自动 Worktree 沙箱隔离**：自动将跨模块重构或大规模排查拆解为互不重叠的独立分片并发推进；系统自动为每个编码子智能体分配独立 **Git Worktree 沙箱分支**，完成后支持 `/worktrees` 一键审阅聚合 Diff、冲突预检与批量合入，彻底杜绝并发改坏同一份文件。
-- **团队协同（`/teamwork`）与实时共享黑板（`/board`）**：按「方案设计 → 核心实现 → 交叉审查与测试验收」接力推进；任何子智能体均可通过 `post_team_message` 向共享黑板实时发布**接口契约（`contract`）**、**关键发现（`finding`）**、**交接事项（`handoff`）**与**风险（`risk`）**，同轮并发同伴下一步即可增量感知。
-- **云端 API + 本地 Agent CLI 双引擎混编**：支持 OpenAI、Anthropic Claude、Google Gemini、DeepSeek 等协议及自定义网关，同时可将本机安装的 **Claude Code、Codex、Gemini CLI、Aider、OpenCode、Goose** 直接纳管为团队成员（支持应用内一键检测安装）。
+| 类别 | 内置支持范围（桌面端全量原厂品牌图标） |
+| --- | --- |
+| **云端与本地模型提供商** | **Claude (Anthropic)**、**OpenAI**、**Google Gemini**、**DeepSeek**、**通义千问 / 百炼（中国 & 国际）**、**Kimi (Moonshot)**、**Z.AI / GLM**、**MiniMax**、**硅基流动 (SiliconFlow)**、**OpenRouter**、**Ollama（本机）** 以及任意 **OpenAI-Compatible 自定义网关** |
+| **本机 Agent CLI（ACP / PTY）** | **Claude Code**、**Codex**、**Gemini CLI**、**Antigravity**、**Cursor**、**OpenCode**、**Qwen Code**、**Goose**、**Kimi Code**、**GLM Agent**、**MiniMax Code**、**CodeBuddy**、**Qoder CLI**、**iFlow CLI**、**Trae CLI**、**DimCode**、**Aider**、**GitHub Copilot**、**Cline**、**Devin** |
 
-### 2. Apple 原生液态玻璃桌面、生成式 UI（GenUI）与灵动岛/桌宠交互
-- **液态玻璃皮肤与官方渐变主题**：默认搭载「Apple 原生」液态玻璃界面（全高悬浮侧栏、跟随系统强调色），内置蔚蓝、极光薄荷、深海青、樱粉、暮光紫、落日琥珀 **6 套双模式渐变与氛围光晕主题**。
-- **对话内原生生成式 UI（`render_ui`）与可扩展风格引擎**：无需笨重的内嵌 WebView，对话流原生渲染 **KPI 指标磁贴（含 Sparkline 迷你走势）**、**多序列折线/柱状/面积/环形图**、**可排序状态表格**、**方案优劣对比卡**、**时间线**、**交互核对清单**与**分段标签页**（桌面端与手机端一致呈现）；内置 `Reeve 原生`、`shadcn/ui`、`Linear 极客`、`Editorial 出版物`、`Terminal 工程` 5 套预设及 `Catppuccin 柔彩`、`Vercel Geist` 等风格包。
-- **macOS 菜单栏胶囊、刘海灵动岛与边缘贴靠灵动球（Pet Orb）**：支持在不打断心流的前提下通过灵动岛或屏幕边缘自动收拢悬浮球实时偷看进度（Live Peek）、快捷截图、秒切工作区，并在全屏演示时自动隐身避让；多智能体长任务运行期间自动启用**智能防系统休眠**。
-- **三套对话视图 + 横向并排对比 + Worker 钻取**：顶栏一键切换**文档流**、**气泡流**与**时间线**；使用 `@全体成员` 同题并发时支持横向**「并排对比」**与一键汇总结论；点击任意子智能体卡片可弹窗钻取流式推理、工具耗时轨迹、黑板通信与变更文件账本。
+### Magpie 本地网关快速接入
 
-### 3. Aide 全局个人空间、交互式知识图谱与移动端远程协同
-- **Aide 个人空间（知识图谱 · 每日简报 · 灵感火花 · 媒体图库）**：无需先建代码仓即可直接开聊，内置**每日简报（Briefing）**、**灵感火花（Sparks）**、多模态**知识库与力导向交互式知识图谱（`Knowledge Graph`）**及**媒体图库（`Gallery`）**，可视化串联文档、产物、长期记忆与标签；讨论成熟后点击**「以此新建工作项目…」**即可携带结论无缝跃迁至工程目录。
-- **手机端远程协同控制台（LAN / Tailscale）**：在「设置 → 移动端与远程」开启局域网或 Tailscale 安全监听，通过 5 分钟单次有效 **6 位配对码**或双模式二维码扫码接入手机 App / 浏览器 `/mobile` 控制台——离开电脑也能在手机上实时同步会话焦点、查看生成式 UI 卡片、回答分步单题向导、远程批准高危工具调用或一键紧急暂停。
+如果你正在使用 [Magpie](https://usemagpie.ai) 本地 AI 网关，只需安装官方外部 Agent 插件 [`magpie-agent-reeve`](https://github.com/MokitaStark/magpie-agent-reeve)，即可在 Magpie 中统一管理 Reeve 的默认模型、路由策略与用量统计，无需在 Reeve 内重复配置中转地址和 API Key：
 
-### 4. 四列看板、LoopForge 2D AI 画布、检查点回滚与三联算力票据
-- **四列任务 DAG 看板与客观验收门禁**：支持「待开始 / 进行中 / 待验收 / 已完成」拖拽流转与父子任务依赖拓扑，绑定真实测试命令进行客观验收核验。
-- **LoopForge 2D 自动化流程画布**：支持四端口贝塞尔连线（含失败自动返工回边）、自然语言 AI 自动生成流程图、节点单步试跑、人工审批门与标准 **5 段 Cron 表达式**定时巡检。
-- **两级权限审批与每轮自动检查点回滚**：支持「请求批准 / 完全访问」实时权限门控；文件修改自动生成轮次快照，随时通过 `/checkpoints` 与 `/rollback` 冲突感知预览并安全回滚。
-- **三联冲孔算力票据（`/bill`）**：内置 Prompt Cache + 工具返回智能压缩双擎省流引擎；支持一键生成单轮或整场对话的 **2x Retina 冲孔三联算力票据海报**（配备半圆模切冲孔撕裂带、双擎折扣印章、2×2 贯穿细线票格、点阵引导线彩色账本、全平台累计节省战报与矢量条形码存根），支持「浅色票据 / 深色票据」、`USD ($)` / `CNY (¥)` 实时换算与每日账单 CSV 导出。
+```bash
+# 1. 通过 Magpie CLI 一键安装官方插件（也可在 Magpie 桌面端「设置 → 插件」输入 github:MokitaStark/magpie-agent-reeve）
+magpie plugin add github:MokitaStark/magpie-agent-reeve
 
-### 5. 全栈宿主机工程工具箱
-右侧与底部集成零切屏原生工程面板：**版本乐观锁代码编辑器**、**Git 多仓与沙箱管理**、**多标签交互式 PTY 终端**、**Chrome CDP 自动化浏览器（Browser Use）**、**跨 macOS / Windows / Linux 零 CGO 原生桌面无障碍控制（Computer Use + 画中画观察窗）**、**双向 MCP（Client + Server）**、**生命周期 Hooks** 以及 **38 款自带原生右侧诊断面板与矢量图标的官方内置插件**（涵盖 Docker、Kubernetes、SQLite/PG/MySQL、Redis、S3、HTTP 调试、GitHub/GitLab、Vercel、Supabase、Cloudflare、Sentry、Datadog、Grafana、PagerDuty、PostHog、Linear、Notion、语雀、腾讯文档、Figma、Jira/Confluence、TAPD、Google Drive、Airtable、Google A2UI、Slack、Discord、Teams、飞书、企微、钉钉、Stripe、页面探针、CVE 依赖审计与 Unity / Unreal / Godot 引擎）。
+# 2. 启动一次 Reeve 自动生成 ~/.config/reeve/models.json 后，刷新检测即可绑定
+magpie agents
+```
+
+- **即刻生效与一键回退**：在 Magpie 中打开 Reeve 开关并切换模型后，Reeve 下一轮对话立即生效（无需重启）；关闭开关或切回 Reeve 自身模型后自动清理网关并还原本地默认模型。
+- **零明文泄漏**：Reeve 自身的 API Key 始终加密保存在本地密钥库，绝不以明文写入 `models.json`。完整协议与示例见 [官网 Magpie 快速接入文档](https://usereeve.si/zh/docs#magpie) 或 [`MokitaStark/magpie-agent-reeve`](https://github.com/MokitaStark/magpie-agent-reeve)。
 
 ---
 
-## 插件编写指南与 AI 技能包（Skills）
+## 核心能力全景
 
-Reeve 拥有安全隔离、零 WebView 开销的本地插件与原生界面插槽体系。为了让开发者与 AI 编码助手都能在几分钟内构建出高质量插件，本仓库直接提供**官方插件编写 Skills**、**完整中文开发手册**与**可运行脚手架模板**。
+### 1. Production Agent Harness：多智能体、Worktree 与 OS 沙箱
 
-### 1. 一键安装官方插件编写 Skills（推荐）
+- **多智能体编排三引擎**：
+  - **`/orchestrator`（自动编排器）**：简单问答直答，复杂工程按需动态拉起架构、研发、测试、审查角色协同推进。
+  - **`/swarm`（蜂群并行）+ 自动 Git Worktree 隔离**：自动拆解互不重叠分片并为每个 Worker 分配独立 Worktree 分支与非阻塞异步委派；完成后通过 `/worktrees` 一键聚合 Diff、预检冲突并合入无冲突沙箱。
+  - **`/teamwork`（团队接力）+ `/board`（实时共享黑板）**：子智能体实时广播 `contract`、`finding`、`handoff`、`risk`，并发同伴下一轮即刻增量感知。
+- **Work 空间深度融合独立 CLI 会话与无项目沙箱**：
+  - 在工程空间直接新建独立原生 CLI / Shell PTY 会话与一键「Worktree 隔离」；侧边栏支持 **标准（60px）/ 轻量（46px）/ 极简（36px）** 三档卡片密度与 **「按工作树分组」** 视图；对话区右上角配备随右侧面板动态避让的自适应液态玻璃悬浮工具岛。
+  - 个人空间作为无项目空间，新建或复制的每个会话自动分配独立随机 UUID v4 工作目录（`sessions/<uuid>`），彻底隔离文件现场。
+- **内核级 OS 沙箱、审批、检查点与 Hooks**：
+  - 提供 `workspace_write`（推荐）/ `read_only` / `off` 三档 OS 级进程沙箱（macOS Seatbelt / Linux `bwrap` + Landlock / Windows）与独立 `allowNetwork` 开关、工作区符号链接防逃逸与 SSRF 校验。
+  - 支持「请求批准 / 完全访问」两级工具审批、每轮自动文件快照（`/checkpoints` & `/rollback`）、**11 事件生命周期 Hooks**（`PreToolUse` / `PostToolUse` / `PreCompact` / `Notification` 等）、**双向 MCP（Client + 18 工具 Server）** 与内置 `reeve eval` 确定性评测闭环。
 
-无论您是在 **Reeve** 中开发，还是使用 **Claude Code、Codex、Gemini CLI、Cursor、Antigravity** 等 AI 编程工具，只需一条命令即可安装官方插件开发技能包：
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://usereeve.si/assets/shots/sandbox-settings-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="https://usereeve.si/assets/shots/sandbox-settings-light.webp" />
+  <img src="https://usereeve.si/assets/shots/sandbox-settings-dark.webp" alt="Reeve OS 级安全沙箱与两级工具权限设置" width="92%" />
+</picture>
+</div>
+
+---
+
+### 2. 全屏 Design Studio：无限画布与实时代码预览
+
+顶部一键在 **`Work / Aide / Design`** 三空间自由切换：
+
+- **项目级 Design DNA**：将色彩、字号、圆角与设计原则固化至 `.reeve/DESIGN.md` 与 `.reeve/design-tokens.json`，持续防止界面风格漂移。
+- **100% 无限点阵画布与代码流实时渲染**：同时探索桌面端与移动端多套方案，流式识别并实时渲染 **React / Vue / SVG / HTML** 界面预览，可视化追踪 AI 操控轨迹与增量 Diff 提示。
+- **多选画板对比、融合与回交工程**：支持多选画板一键卷帘对比、融合、横向对齐、自动 UI 体检与离线代码直出高清 PNG，选定方案后可携带完整上下文一键转交 **Work** 空间落地代码。
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://usereeve.si/assets/shots/design-board-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="https://usereeve.si/assets/shots/design-board-light.webp" />
+  <img src="https://usereeve.si/assets/shots/design-board-dark.webp" alt="Reeve 全屏 Design Studio 无限画布" width="92%" />
+</picture>
+</div>
+
+---
+
+### 3. 跨项目双向闭环看板与 LoopForge 2D 自动化画布
+
+- **模型与跨项目全局看板双向闭环**：
+  - 「待开始 / 进行中 / 待验收 / 已完成」四列任务 DAG 看板，顶部提供带计数的横向**项目筛选胶囊**及 `有 QA` / `待审批` 状态筛选；卡片显性化高亮 **`QA 待回答`**、**`待审批`**、**`执行出错`** 与执行设备徽章。
+  - 「新增待办」提供带品牌图标的分组代理选择器（原生 CLI / ACP / 模型）与设备绑定，支持 **`存入待办`** 与 **`创建并开始`**；任务交付后由 `update_board_lane` 自动流转至「待验收」，提供一键 **`通过`** / **`打回`** 闭环；「新建项目」支持从 Git URL 直接安全克隆。
+- **LoopForge 2D 自动化流程画布**：
+  - 四端口贝塞尔连线、自然语言 AI 一键生成流程图、节点单步试跑、测试未通过自动沿虚线回边返工、人工审批门与标准 **5 段 Cron** 定时巡检。
+
+<table>
+  <tr>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://usereeve.si/assets/shots/kanban-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="https://usereeve.si/assets/shots/kanban-light.webp" />
+        <img src="https://usereeve.si/assets/shots/kanban-dark.webp" alt="Reeve 跨项目四列任务 DAG 看板" width="100%" />
+      </picture>
+    </td>
+    <td width="50%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://usereeve.si/assets/shots/loopforge-dark.webp" />
+        <source media="(prefers-color-scheme: light)" srcset="https://usereeve.si/assets/shots/loopforge-light.webp" />
+        <img src="https://usereeve.si/assets/shots/loopforge-dark.webp" alt="Reeve LoopForge 2D 自动化画布" width="100%" />
+      </picture>
+    </td>
+  </tr>
+</table>
+
+---
+
+### 4. Aide 个人空间、原生 GenUI、11 国语言与远程协同
+
+- **Aide 个人空间**：集成**每日简报（Briefing）**、**灵感火花（Sparks）**、多模态**知识库与力导向交互式知识图谱（Knowledge Graph）**及**媒体图库（支持视频）**；成熟想法一键「以此新建工作项目…」携带上下文落地代码仓。
+- **零 WebView 原生生成式 UI（`render_ui`）与三联算力票据（`/bill`）**：
+  - 对话流原生渲染 KPI 磁贴、折线/柱状/面积/环形图、可排序表格、对比卡、时间线与核对清单（内置 5 套预设与可扩展 `genui-style` 风格包）；
+  - `/bill` 一键生成 2x Retina 冲孔三联算力票据海报，支持浅/深色切换、`USD ($)` / `CNY (¥)` 换算与每日账单 CSV 导出。
+- **11 国语言无重启热切换**：在「设置 → 通用 → 语言与地区」支持「自动（系统默认）」+ **简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español、Português、Italiano、Русский** 11 语种即时生效（不影响 AI 回复语言）。
+- **Apple 原生液态玻璃与桌面伴侣**：默认全高悬浮侧栏，内置 **6 套双模式渐变主题** + **动态画布壁纸库**；支持 macOS 菜单栏胶囊、刘海灵动岛与边缘贴靠灵动球（Pet Orb）实时偷看进度与全屏自动避让。
+- **独立全屏「扩展」工作区（`/plugins`）与独立「用量统计」弹窗（`/usage`）**：插件、Skills、MCP 与全量用量统计各归其位，零干扰主舞台。
+- **局域网 / Tailscale 远程协同（`/mobile`）**：在「设置 → 移动端与远程」开启安全监听，通过 5 分钟单次 6 位配对码或二维码接入手机浏览器远程控制台，随时查看焦点、审批高危工具或一键急停（原生 iOS / Android 伴侣客户端正在打磨中，敬请期待）。
+
+---
+
+### 5. 全栈宿主机工程工具箱
+
+右侧与底部零切屏集成全栈原生工程面板：
+- **代码与版本控制**：版本乐观锁代码编辑器、原生 LSP（`gopls` / `tsserver` / `clangd`）与跨语言 `ast_grep`、多分支可视化 **Git Graph 提交图谱**、**GitHub / GitLab PR & MR 审阅**与 Worktree 沙箱管理；
+- **终端与文档预览**：多标签持久化 PTY 终端（支持 `Ctrl+B` 无损转后台托管）、统一外部 CLI 会话历史同步与全文搜索、办公文档 / PDF / Mermaid 图表统一原生预览；
+- **浏览器与桌面控制**：Chrome CDP 自动化浏览器（Browser Use）、跨 macOS / Windows / Linux 零 CGO 桌面无障碍控制（Computer Use + 画中画观察窗）与原生区域/窗口截屏（`⌘⇧S`）。
+
+---
+
+## 插件生态 v2、官方 CLI、AI Skills 与社区投稿
+
+Reeve 拥有安全隔离、零 WebView 的原生声明式插件生态，**内置 85 款官方插件与主题**（79 款官方工具套件 + 6 套双模式渐变主题，含 22 款统一 OAuth/CLI 授权、6 款声明式配置表单与 10 款双语预览画廊，完整源码见 [`MokitaStark/reeve-plugins`](https://github.com/MokitaStark/reeve-plugins)），并全面兼容第三方 **`npm:` 包安装与构建审批**、权限风险预审批、`SHA-256` 完整性校验与原子回滚。
+
+### 1. 一键安装官方插件编写 AI Skills（推荐）
+
+适用于 **Reeve**、**Claude Code**、**Codex**、**Gemini CLI**、**Cursor** 与 **Antigravity**：
 
 ```bash
 # 一键安装全部 Reeve 官方插件与主题开发技能
@@ -125,79 +258,98 @@ npx skills add MokitaStark/reeve-releases --skill reeve-plugin-dev
 npx skills add MokitaStark/reeve-releases --skill reeve-theme-dev
 ```
 
-> **在 Reeve 桌面端内图形化安装**：打开 `设置 → Skills → 命令安装`，输入 `MokitaStark/reeve-releases` 点击安装，Reeve 会自动拉取并导入启用以下两套技能：
+> **在 Reeve 桌面端图形化安装**：按 `/plugins` 打开全屏 **「扩展 → Skills → 命令安装」**，输入 `MokitaStark/reeve-releases` 即可自动导入启用：
 
 | 官方技能名称 | 适用场景与核心能力 | 技能文档直达 |
 | --- | --- | --- |
-| **`reeve-plugin-dev`** | 指导 AI 编写 `worker` 工具插件、`config` 配置插件、**7 大原生界面插槽（Plugin Slots）**声明式 UI、矢量 SVG 挂件、单元测试及 `registry.json` 插件市场配置 | [SKILL.md](skills/reeve-plugin-dev/SKILL.md) · [插槽 UI 字典](skills/reeve-plugin-dev/references/plugin-slots-ui.md) · [市场与安全规范](skills/reeve-plugin-dev/references/marketplace-and-security.md) |
-| **`reeve-theme-dev`** | 指导 AI 设计并校验 `kind: "theme"` 液态玻璃渐变主题插件，以及 `kind: "genui-style"` **对话生成式 UI 视觉风格插件**（圆角/密度/图表色板跨桌面与移动端同步生效） | [SKILL.md](skills/reeve-theme-dev/SKILL.md) · [GenUI 风格规范](skills/reeve-theme-dev/references/genui-style-plugins.md) |
+| **`reeve-plugin-dev`** | 编写 `worker` 工具插件、`config` 配置插件、**7 大原生界面插槽（Plugin Slots）**、统一 `manifest.auth` / `configSchema` / `dependencies`、双语 `locale/`、`previews/`、`@reeve/plugin-test` 单测与 `registry.json` | [SKILL.md](skills/reeve-plugin-dev/SKILL.md) · [插槽 UI 字典](skills/reeve-plugin-dev/references/plugin-slots-ui.md) · [市场与安全规范](skills/reeve-plugin-dev/references/marketplace-and-security.md) |
+| **`reeve-theme-dev`** | 设计并校验 `kind: "theme"` 液态玻璃渐变主题插件，以及 `kind: "genui-style"` 对话生成式 UI 视觉风格插件 | [SKILL.md](skills/reeve-theme-dev/SKILL.md) · [GenUI 风格规范](skills/reeve-theme-dev/references/genui-style-plugins.md) |
 
 ### 2. 零代码方式：在 Reeve「创造模式（`/create`）」中对话写插件
 
-无需手动创建文件或敲终端命令，直接在 Reeve 对话框中即可完成「需求描述 → 自动编码 → 安装自检 → 界面热挂载」：
+在输入框键入 **`/create`**，用自然语言描述想要的工具或界面挂件，智能体会自动查阅插槽协议、编写代码、执行 `slotVerification` 逐槽渲染自检并热挂载至当前工作台。
 
-1. 在对话输入框输入 **`/create`**（或左下角模式切换为「创造模式」，也可在 `设置 → 插件` 点击 **「通过创造模式编写插件」**）。
-2. 用自然语言说出你的想法，例如：
-   - *“帮我在输入框上方做一个番茄钟与快捷代码走查停靠条，带精美的矢量图标”*
-   - *“帮我写一个右侧栏灵感便签插件，支持把助手回复一键收藏进来”*
-3. 智能体会自动调用 `inspect_plugin_slots` 读取插槽协议，在工作区编写代码后调用 `install_plugin` 执行 **`slotVerification` 逐槽渲染自检**，通过后插件立即出现在您的 Reeve 界面上。
+### 3. 开发者工作流：官方 `reeve plugin` CLI 与 5 套入门模板
 
-### 3. 手动 / 脚手架开发：四大原生插件形态速览
+```bash
+reeve plugin create my-plugin --template worker   # 支持 worker / slot / config / theme
+reeve plugin verify ./my-plugin --json            # 静态审计清单、双语/预览图/依赖、安全规范与 UTF-8 SHA-256
+reeve plugin link ./my-plugin --scope @reeve      # 开发态链接至本机 Reeve 并监听源码自动热重载
+reeve plugin inspect my-plugin --json             # 查看已安装插件状态、权限、SHA-256 与来源
+reeve plugin logs my-plugin --follow              # 实时追踪 Worker 200 条脱敏日志环
+reeve plugin reload my-plugin                     # 重同步开发态源码并无中断热重载 Worker
+```
 
-您可以直接参考完整手册 [**《Reeve 插件与主题开发完整指南》**](docs/plugin-development.md) 或克隆本仓库的 `examples/plugins/` 模板起步：
+完整规范见 [**《Reeve 插件与主题开发完整指南》**](docs/plugin-development.md)，可直接基于本仓库 `examples/plugins/` 下的 **5 套官方模板**起步：
 
 | 插件形态 | 清单 `kind` | 核心结构与能力说明 | 官方入门模板 |
 | --- | --- | --- | --- |
-| **工具与动态插槽插件** | `"worker"` | 包含 `reeve.plugin.json` + 零依赖 `index.mjs`（兼容 Bun 与 Node.js >= 20），通过 `stdin/stdout` JSON-Line 导出 `tools` 与动态 `slots` | [examples/plugins/quick-starter](examples/plugins/quick-starter/README.md)<br>[examples/plugins/slot-starter](examples/plugins/slot-starter/README.md) |
+| **工具与动态插槽插件** | `"worker"` | `reeve.plugin.json` + 零依赖 `index.mjs`（兼容 Bun / Node >= 20），通过 `stdin/stdout` JSON-Line 导出 `tools` 与动态 `slots` | [quick-starter](examples/plugins/quick-starter/README.md) · [slot-starter](examples/plugins/slot-starter/README.md) · [config-starter](examples/plugins/config-starter/README.md) |
 | **静态配置与插槽插件** | `"config"` | 仅需 `reeve.plugin.json`（`tools: []`，零子进程开销），适合分发内置 `skills`、静态快捷按钮条或 SVG 装饰卡片 | 见 [开发指南 §五](docs/plugin-development.md#五原生声明式插件槽plugin-slots--7-大挂载位) |
-| **液态玻璃渐变主题** | `"theme"` | 纯声明式 JSON 定义 `themes[].light / dark` 共 19 个色彩与渐变光晕令牌，在 `设置 → 外观` 一键导入热切换 | [examples/plugins/theme-starter](examples/plugins/theme-starter/README.md) |
-| **生成式 UI 视觉风格** | `"genui-style"` | 纯声明式 JSON 定义对话 `render_ui` 卡片圆角、密度、图表曲线与双模式 8 色图表色板，在 `设置 → 生成式 UI` 导入并跨桌面/手机同步生效 | [examples/plugins/genui-style-starter](examples/plugins/genui-style-starter/README.md) |
+| **液态玻璃渐变主题** | `"theme"` | 纯声明式 JSON 定义 `themes[].light / dark` 共 19 个色彩与渐变光晕令牌，在「设置 → 外观」热切换 | [theme-starter](examples/plugins/theme-starter/README.md) |
+| **生成式 UI 视觉风格** | `"genui-style"` | 纯声明式 JSON 定义 `render_ui` 圆角、密度、图表曲线与双模式 8 色色板，跨桌面与移动端同步生效 | [genui-style-starter](examples/plugins/genui-style-starter/README.md) |
 
-#### 原生插件槽（Plugin Slots）支持的 7 大挂载位置
-
-Reeve 将插件返回的声明式 JSON 节点树（22 种 `PluginUINode` 组件 + 安全清洗矢量 `.svg` + 6 种交互 `Action`）直接渲染为原生桌面组件：
-
-- `conversation.composer.dock`：对话输入框正上方停靠条（快捷提示词、计时器、SVG 小挂件）
-- `conversation.header.utilities`：主区顶栏右侧状态胶囊（支持点击展开毛玻璃微面板）
-- `main`：主内容区全幅工作台面板（左侧栏自动生成导航入口）
-- `sidebar.nav`：左侧导航栏扩展入口（同 `id` 自动与 `main` 主面板配对合并）
-- `right_panel`：顶栏工具胶囊图标 + 右侧可拖拽分栏面板
-- `conversation.starter`：新对话空白欢迎页底部的创作引导卡片
-- `conversation.message.footer`：每条助手消息底栏附加操作按钮（自动传入消息 ID 与正文）
+> **7 大原生插槽挂载位**：`conversation.composer.dock` · `conversation.header.utilities` · `main` · `sidebar.nav` · `right_panel` · `conversation.starter` · `conversation.message.footer`（22 种 `PluginUINode` 原生组件 + 安全清洗 `.svg` + 6 种交互 Action）。
 
 #### 插件开发四条黄金守则
 
-1. **严禁污染 `stdout`**：Worker 通过 `stdin/stdout` 单行 JSON 通信，代码中**禁止调用 `console.log`**（调试可用返回值或测试期 `console.error`）。
-2. **零 `node_modules` 标准库优先**：宿主安装时自动跳过 `node_modules` 与外部符号链接，请使用 Node/Bun 标准内置模块（单包上限 20 MB）。
-3. **只读声明真实一致**：纯查询工具显式标记 `"readOnly": true` 以适配 `plan` 规划只读门禁，且内部严禁产生写操作。
-4. **路径防穿越与凭据脱敏**：文件操作须校验在 `context.project.rootPath` 边界内；不落盘明文密钥，外部鉴权请求设置 `redirect: 'error'` 并对输出敏感字段主动脱敏。
+1. **严禁污染 `stdout`，善用 `ctx.effect` 自动回收**：Worker 通过 `stdin/stdout` 单行 JSON-Line 通信，禁止调用 `console.log`（诊断写入 `console.error` 进入脱敏日志环）；使用 `ctx.effect` / `ctx.onDispose` 注册资源，停用或重载时按 LIFO 逆序自动清理。
+2. **官方内置零 `node_modules`，第三方支持独立仓库分发**：85 款官方插件保持零依赖离线极速（20 MB 上限）；社区与团队插件支持通过外部 GitHub 仓库或私有 `registry.json` 分发，安装前经权限风险分级弹窗审批与 `SHA-256` 校验。
+3. **声明式权限、授权、配置与依赖契约**：纯查询工具如实标注 `"readOnly": true`；接入云服务优先声明 `manifest.auth`（统一 OAuth 2.0 PKCE / CLI 会话 / 凭据保险箱）；通过 `configSchema` 自动生成原生配置表单，通过 `manifest.dependencies` 声明跨插件 SemVer 依赖。
+4. **路径防穿越、凭据脱敏与静态媒体安全**：文件 I/O 严格限定在 `context.project.rootPath` 且防符号链接逃逸；外部鉴权请求设置 `redirect: 'error'`；双语 `locale/*.json`、`docs/DETAIL.md` 与 `previews/` 均为零执行静态加载。
 
-#### 本地测试与团队私有插件市场（`registry.json`）
+### 4. 社区投稿：无需迁移源码，仅提交外部仓库 JSON 即可上架与上墙
 
-```bash
-# 使用 Bun 运行全部四类示例插件与风格合规单测
-bun test ./examples/plugins/quick-starter ./examples/plugins/slot-starter ./examples/plugins/theme-starter ./examples/plugins/genui-style-starter
-```
-
-- **本地安装**：打开 Reeve `设置 → 插件 → 安装本地插件`，选择包含 `reeve.plugin.json` 的目录即可启用。
-- **团队市场分发**：将 `registry.json` 与 `.tar.gz` 插件包（附 `sha256` 校验摘要）托管至内网、Git 仓库或 GitHub Releases，团队成员在 `设置 → 插件 → 插件市场 → 添加市场源` 填入地址即可一键浏览、验签安装与热更新。
+开发者可将插件托管在自己的独立 GitHub 仓库中，向 [`MokitaStark/reeve-plugins`](https://github.com/MokitaStark/reeve-plugins) 发起轻量 JSON PR（在 `registry.json` 追加外部插件条目，或在 `community-registries.json` 登记独立第三方市场源），桌面端插件市场与 [官网贡献墙](https://usereeve.si/zh/plugins#contributors) 将自动解析图标、清单并将作者头像与插件关联上墙。详见 [官网外部仓库投稿指南](https://usereeve.si/zh/docs#plugin-dev)。
 
 ---
 
-## 快速上手（3 步开启多智能体协作）
+## 核心斜杠指令与快捷键速查
 
-1. **连接模型或一键纳管本地 CLI**：
-   - 打开 Reeve，按 `⌘,`（Windows / Linux `Ctrl+,`）进入 **「设置 → 提供商」** 配置模型 API Key；
-   - 或进入 **「设置 → Agent CLI」**，一键扫描并点击安装 Claude Code、Codex、Gemini CLI 等命令行智能体。
-2. **在个人空间或工程项目中发起协作**：
-   - 直接在左侧 **「个人空间」** 开启对话与知识沉淀，或新建/打开本地代码仓库；
-   - 在输入框底部选择 **「自动编排器」**、**「蜂群并行 `/swarm`」** 或 **「团队协同 `/teamwork`」**，也可输入 **`/create`** 定制专属工作台插件。
-3. **审阅、对比、验收与远程协同**：
-   - 顶栏自由切换「文档流 / 气泡流 / 时间线」或「并排对比」，通过 `/worktrees` 一键合入无冲突沙箱分支，使用 `/bill` 生成三联冲孔算力票据并晒出累计省钱战报，或扫码连接手机远程随时审批推进。
+| 指令 / 快捷键 | 分类 | 说明 |
+| --- | --- | --- |
+| `/orchestrator` | 编排 | 自动编排器：简单问答直答，复杂工程按需创建角色并多阶段委派 |
+| `/swarm` | 并发 | 蜂群并行：拆解互不重叠分片，自动为每个 Worker 分配独立 Git Worktree 沙箱 |
+| `/teamwork` | 协同 | 团队接力：按「方案设计 → 核心实现 → 交叉审查与测试验收」推进 |
+| `/board` | 黑板 | 查看实时共享协作黑板（`contract` / `finding` / `handoff` / `risk`） |
+| `/worktrees` | 沙箱 | 查看单沙箱与聚合 Diff、执行冲突预检、一键仅合入无冲突沙箱 |
+| `/grill-me` | 访谈 | 只读深度访谈模式：写代码前通过结构化追问对齐需求与架构边界 |
+| `/checkpoints` · `/rollback` | 回滚 | 查阅每轮自动文件快照，执行冲突感知差异预览与安全回滚 |
+| `/compact` | 上下文 | 压缩长对话上下文，生成历史分界摘要卡 |
+| `/create` | 扩展 | 创造模式：自然语言生成原生插件或主题，自检后热挂载 |
+| `/plugins` · `/usage` | 工作区 | 直达全屏「扩展」工作区（插件 / Skills / MCP）或独立「用量统计」弹窗 |
+| `/bill` | 票据 | 生成单轮或整场对话的 2x Retina 三联冲孔算力票据海报 |
+| `/mobile` | 远程 | 开启局域网 / Tailscale 远程协同配对码与移动端控制台 |
+| `/screenshot` · `⌘⇧S` | 捕获 | 原生区域截屏、自动避让主窗全屏快照或指定应用窗口离屏快照 |
+| `Ctrl+B` | 终端 | 将运行中的命令无损转为后台持久化托管任务，结束后自动抓检查点 |
 
 ---
 
-## 安全验签与平滑自动更新
+## 3 步快速上手
 
-- **Ed25519 数字签名防篡改**：每次发布的平台更新清单（`update-<target>.json`）、全量包、增量差分包（`.delta`）以及校验和文件（`SHA256SUMS` / `SHA256SUMS.sig`）均经过离线私钥签名，公开验证公钥固定于本仓库根目录的 [`update.pub`](https://github.com/MokitaStark/reeve-releases/blob/main/update.pub)。
-- **免限流应用内自动更新**：桌面端内置自研更新管理器（`设置 → 应用更新`），支持稳定版与 Beta 预发布通道静默下载、增量升级及**升级前自动本地数据库备份**，全程直连静态签名资产，不受 GitHub API 匿名速率限制影响。
+1. **连接模型、纳管本机 CLI 或接入 Magpie**：
+   - 打开 Reeve，按 `⌘,`（Windows / Linux `Ctrl+,`）进入 **「设置 → 提供商」** 配置 API Key 或扫描纳管本机 Agent CLI；
+   - 若使用 Magpie 网关，直接执行 `magpie plugin add github:MokitaStark/magpie-agent-reeve` 一步接管模型路由。
+2. **在个人空间、工程项目或 Design Studio 发起协作**：
+   - 直接在左侧 **「个人空间」**（每个会话独立 UUID 沙箱目录）开聊与沉淀知识图谱，或打开 / 从 Git URL 克隆本地项目；
+   - 选择 `/orchestrator`、`/swarm`、`/teamwork` 或切换到全屏 **Design Studio** 探索界面方案。
+3. **审阅、验收、安全合入与远程审批**：
+   - 借助右上角悬浮工具岛一键展开代码编辑器、Git Graph、PR 审阅、PTY 终端与浏览器；通过 `/worktrees` 合入无冲突沙箱、在跨项目看板一键「通过 / 打回」，或扫码连接 `/mobile` 远程审批。
+
+---
+
+## Ed25519 数字签名校验与免限流更新
+
+- **Ed25519 离线签名防篡改**：每次发布的平台更新清单（`update-<target>.json`）、全量安装包与校验和文件（`SHA256SUMS` / `SHA256SUMS.sig`）均经离线私钥签名，公开验证公钥固定于本仓库根目录的 [`update.pub`](update.pub)。
+- **免限流应用内自动更新**：桌面端内置自研更新管理器（「设置 → 应用更新」及侧栏底栏更新卡），直连静态签名资产规避 GitHub API 速率限制，支持稳定版与 Beta 通道平滑升级，并在每次升级替换前自动热备份本地 SQLite 数据库。
+
+---
+
+## 官方生态仓库导航
+
+| 仓库 | 定位与内容 |
+| --- | --- |
+| [`MokitaStark/reeve-releases`](https://github.com/MokitaStark/reeve-releases) | 官方跨平台签名安装包发布中心、一键安装脚本、验签公钥、插件开发手册、AI Skills 与 5 套脚手架模板 |
+| [`MokitaStark/reeve-plugins`](https://github.com/MokitaStark/reeve-plugins) | 85 款官方内置插件与主题源码、`registry.json` 官方市场索引与社区外部仓库投稿入口 |
+| [`MokitaStark/magpie-agent-reeve`](https://github.com/MokitaStark/magpie-agent-reeve) | Magpie 本地 AI 网关官方 Agent 插件，实现模型路由自动同步与一键回退 |
+| [`MokitaStark/reeve-site`](https://github.com/MokitaStark/reeve-site) | Reeve 官方网站（[`https://usereeve.si`](https://usereeve.si)）11 国语言静态站源码 |
