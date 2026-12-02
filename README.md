@@ -132,18 +132,18 @@ Reeve 坚持 **BYOK / BYOA（自带密钥与本机订阅，零厂商锁定）**�
 
 ### Magpie 本地网关快速接入
 
-如果你正在使用 [Magpie](https://usemagpie.ai) 本地 AI 网关，只需安装官方外部 Agent 插件 [`magpie-agent-reeve`](https://github.com/MokitaStark/magpie-agent-reeve)，即可在 Magpie 中统一管理 Reeve 的默认模型、路由策略与用量统计，无需在 Reeve 内重复配置中转地址和 API Key：
+如果你正在使用 [Magpie](https://usemagpie.ai) 本地 AI 网关，只需安装官方社区 Agent 插件 [`@magpie-community/agent-reeve`](https://github.com/magpie-community/plugins/tree/main/packages/reeve)，即可在 Magpie 中统一管理 Reeve 的默认模型、路由策略与用量统计，无需在 Reeve 内重复配置中转地址和 API Key：
 
 ```bash
-# 1. 通过 Magpie CLI 一键安装官方插件（也可在 Magpie 桌面端「设置 → 插件」输入 github:MokitaStark/magpie-agent-reeve）
-magpie plugin add github:MokitaStark/magpie-agent-reeve
+# 1. 通过 Magpie CLI 一键安装官方社区插件（也可在 Magpie 桌面端「插件 → 发现 → Agent」直接安装 Reeve）
+magpie plugin add @magpie-community/agent-reeve
 
 # 2. 启动一次 Reeve 自动生成 ~/.config/reeve/models.json 后，刷新检测即可绑定
 magpie agents
 ```
 
 - **即刻生效与一键回退**：在 Magpie 中打开 Reeve 开关并切换模型后，Reeve 下一轮对话立即生效（无需重启）；关闭开关或切回 Reeve 自身模型后自动清理网关并还原本地默认模型。
-- **零明文泄漏**：Reeve 自身的 API Key 始终加密保存在本地密钥库，绝不以明文写入 `models.json`。完整协议与示例见 [官网 Magpie 快速接入文档](https://usereeve.si/zh/docs#magpie) 或 [`MokitaStark/magpie-agent-reeve`](https://github.com/MokitaStark/magpie-agent-reeve)。
+- **零明文泄漏**：Reeve 自身的 API Key 始终加密保存在本地密钥库，绝不以明文写入 `models.json`。完整协议与示例见 [官网 Magpie 快速接入文档](https://usereeve.si/zh/docs#magpie) 或 [`@magpie-community/agent-reeve`](https://github.com/magpie-community/plugins/tree/main/packages/reeve)。
 
 ---
 
@@ -329,7 +329,7 @@ reeve plugin reload my-plugin                     # 重同步开发态源码并�
 
 1. **连接模型、纳管本机 CLI 或接入 Magpie**：
    - 打开 Reeve，按 `⌘,`（Windows / Linux `Ctrl+,`）进入 **「设置 → 提供商」** 配置 API Key 或扫描纳管本机 Agent CLI；
-   - 若使用 Magpie 网关，直接执行 `magpie plugin add github:MokitaStark/magpie-agent-reeve` 一步接管模型路由。
+   - 若使用 Magpie 网关，直接执行 `magpie plugin add @magpie-community/agent-reeve` 一步接管模型路由。
 2. **在个人空间、工程项目或 Design Studio 发起协作**：
    - 直接在左侧 **「个人空间」**（每个会话独立 UUID 沙箱目录）开聊与沉淀知识图谱，或打开 / 从 Git URL 克隆本地项目；
    - 选择 `/orchestrator`、`/swarm`、`/teamwork` 或切换到全屏 **Design Studio** 探索界面方案。
@@ -351,5 +351,5 @@ reeve plugin reload my-plugin                     # 重同步开发态源码并�
 | --- | --- |
 | [`MokitaStark/reeve-releases`](https://github.com/MokitaStark/reeve-releases) | 官方跨平台签名安装包发布中心、一键安装脚本、验签公钥、插件开发手册、AI Skills 与 5 套脚手架模板 |
 | [`MokitaStark/reeve-plugins`](https://github.com/MokitaStark/reeve-plugins) | 85 款官方内置插件与主题源码、`registry.json` 官方市场索引与社区外部仓库投稿入口 |
-| [`MokitaStark/magpie-agent-reeve`](https://github.com/MokitaStark/magpie-agent-reeve) | Magpie 本地 AI 网关官方 Agent 插件，实现模型路由自动同步与一键回退 |
+| [`@magpie-community/agent-reeve`](https://github.com/magpie-community/plugins/tree/main/packages/reeve) | Magpie 官方社区 Agent 插件，实现模型路由自动同步与一键回退 |
 | [`MokitaStark/reeve-site`](https://github.com/MokitaStark/reeve-site) | Reeve 官方网站（[`https://usereeve.si`](https://usereeve.si)）11 国语言静态站源码 |
