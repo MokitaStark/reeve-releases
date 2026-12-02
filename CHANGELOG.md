@@ -1,5 +1,19 @@
 # 更新记录
 
+## 0.1.038
+
+### Prompt Cache 命中率与单次成功成本体系化升级、独立外部会话索引库与桌面端渲染性能优化
+- **Prompt Cache 命中率与单次成功成本体系化优化**：
+  - **Anthropic / OpenRouter 缓存协议深层对齐**：系统提示词按静/动态边界自动拆块（仅对静态底座设断点、不增断点数）；`1h` 长效模式启用防重复写入分级 TTL（静态前缀与普通用户锚点保 `1h`，连续工具循环的 `tool_result` 双滚动断点保持 `5m`，彻底避免 `5m -> 1h` 重复写缓存计费）；动态尾随提示通过 `TailNotes` / `EphemeralTail` 与稳定历史块隔离；
+  - **Anthropic 官方原生 `defer_loading` + `tool_search_tool_bm25` 双轨支持**：支持 Claude 4+ 官方端点按需服务端检索未激活工具组与超预算折叠插件/MCP（不改顶层 `activeDefs`、跳过隐式自动激活分组以守护前缀缓存），实现 `server_tool_use` / `tool_search_tool_result` 多轮原样回传、`pause_turn` 有界续跑，以及面向 beta 拒绝的精准 400 临时降级；
+  - **会话级静态前缀冻结与同构 Fork 缓存压缩**：按会话与缓存 TTL 冻结 `Design DNA`、`Repo Map` 及动态扩展工具快照，联动扩展配置版本号使 UI/`plugin_card` 新装插件与 MCP 下一轮立即可见（同时隔离只读预览防止误续期）；主模型自动压缩采用同构 Fork 模式（原样复用主会话工具定义、L0 折叠与历史前缀以命中 KV Cache，并内建无工具精简压缩自动回退兜底）；看板与交接等易变态迁移至 Codex 风格 `turn_context` 尾部增量；
+  - **活跃窗口去重、写后防返工与可观测基准**：新增同 `revision`/同区间活跃窗口 `read_file` 去重（含版本树 `Superseded` 安全校核）、写后纯内存毫秒级 Go/JSON 语法诊断、连续同类失败防空转纠偏、子智能体/委派稳定 `prompt_cache_key` 与 Stage 2 滞回带（`80% -> 68%`），并扩展 Harness Eval 套件至 17 项用例（新增缓存命中率、LCP 前缀复用率与单次成功成本指标）。
+- **外部智能体会话索引库物理隔离与多智能体适配器扩展**：
+  - 将外部编码代理会话索引与同步状态迁至独立 SQLite 库（`external_sessions.sqlite`），与主库 `reeve.sqlite` 物理隔离写锁与备份体积，首次打开自动无感迁移历史数据并新增 Reeve 本地 JSONL 转录归档镜像；
+  - 扩展国内外多智能体历史会话适配器（覆盖 Trae / WorkBuddy / CodeBuddy / Qoder / Kimi Code / ZCode / Kiro 等），引导弹窗与设置页自动将本机已检出会话的智能体置顶展示。
+- **桌面端侧边栏与对话流渲染性能优化**：
+  - 新增侧边栏会话数据缓存（`sidebar_data_cache`）与对话流文件候选、引用来源及 Markdown 渲染缓存（`chat_stream_cache`），显著降低侧栏展开收起、悬停卡片切换与长对话滚动帧耗时，并同步优化侧栏动效与主题色板细节。
+
 ## 0.1.037
 
 ### 对话流全面对齐 Claude Code、标志性六芒微雪晶动效、交付文件实体卡、远端算力节点与纯 Go 原生移动端对齐
