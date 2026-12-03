@@ -11,7 +11,7 @@
 ### 原生多智能体工程工作台与 Production Agent Harness
 
 <p>
-  <a href="https://github.com/MokitaStark/reeve-releases/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.036-2563eb?style=flat-square" alt="Latest Release v0.1.036" /></a>
+  <a href="https://github.com/MokitaStark/reeve-releases/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.039-2563eb?style=flat-square" alt="Latest Release v0.1.039" /></a>
   <a href="https://usereeve.si"><img src="https://img.shields.io/badge/website-usereeve.si-18181b?style=flat-square" alt="Official Website" /></a>
   <a href="https://github.com/MokitaStark/reeve-plugins"><img src="https://img.shields.io/badge/plugins-85%20built--in-059669?style=flat-square" alt="85 Official Plugins" /></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-52525b?style=flat-square" alt="Cross-platform" />
@@ -75,7 +75,7 @@
 
 Reeve 提供跨平台**宿主机环境诊断与一键验签安装脚本**：自动识别操作系统与芯片架构、检测本机可选工具链（Git / Ripgrep / Node / Bun / Chrome / 外部编码 CLI）、使用内置 Ed25519 公钥校验发布清单签名，并安装最新版 Reeve 桌面客户端。
 
-- **当前最新版本**：**`v0.1.038`**（[查看完整更新日志](CHANGELOG.md) · [前往 Releases 下载页](https://github.com/MokitaStark/reeve-releases/releases/latest)）
+- **当前最新版本**：**`v0.1.039`**（[查看完整更新日志](CHANGELOG.md) · [前往 Releases 下载页](https://github.com/MokitaStark/reeve-releases/releases/latest)）
 
 ### 方式一：命令行一键检测并验签安装（推荐）
 
@@ -110,14 +110,14 @@ irm https://github.com/MokitaStark/reeve-releases/releases/latest/download/insta
 $env:REEVE_INSTALL_DEPS="1"; irm https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.ps1 | iex
 ```
 
-### 方式二：直接下载官方签名安装包（`v0.1.038`）
+### 方式二：直接下载官方签名安装包（`v0.1.039`）
 
-| 平台与架构 | 官方安装包直链（`v0.1.038`） | 安装说明 |
+| 平台与架构 | 官方安装包直链（`v0.1.039`） | 安装说明 |
 | --- | --- | --- |
-| **macOS**（Apple Silicon `arm64`，macOS 12+） | [**`reeve-0.1.038-arm64.dmg`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.038/reeve-0.1.038-arm64.dmg) | 打开 `.dmg` 将 `Reeve.app` 拖入「应用程序」即可运行 |
-| **Windows**（64 位 `x64`） | [**`reeve-setup-0.1.038-amd64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.038/reeve-setup-0.1.038-amd64.exe) | 双击运行安装向导，自动创建桌面与开始菜单快捷方式 |
-| **Windows**（骁龙 / Surface `ARM64`） | [**`reeve-setup-0.1.038-arm64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.038/reeve-setup-0.1.038-arm64.exe) | 原生 ARM64 安装程序，双击安装即用 |
-| **Linux**（64 位 `x86_64`） | [**`reeve-0.1.038-linux-amd64.tar.gz`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.038/reeve-0.1.038-linux-amd64.tar.gz) | 配合上方 `install.sh` 自动安装至 `~/.local/reeve.app` 并注册桌面菜单 |
+| **macOS**（Apple Silicon `arm64`，macOS 12+） | [**`reeve-0.1.039-arm64.dmg`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.039/reeve-0.1.039-arm64.dmg) | 打开 `.dmg` 将 `Reeve.app` 拖入「应用程序」即可运行 |
+| **Windows**（64 位 `x64`） | [**`reeve-setup-0.1.039-amd64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.039/reeve-setup-0.1.039-amd64.exe) | 双击运行安装向导，自动创建桌面与开始菜单快捷方式 |
+| **Windows**（骁龙 / Surface `ARM64`） | [**`reeve-setup-0.1.039-arm64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.039/reeve-setup-0.1.039-arm64.exe) | 原生 ARM64 安装程序，双击安装即用 |
+| **Linux**（64 位 `x86_64`） | [**`reeve-0.1.039-linux-amd64.tar.gz`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.039/reeve-0.1.039-linux-amd64.tar.gz) | 配合上方 `install.sh` 自动安装至 `~/.local/reeve.app` 并注册桌面菜单 |
 
 ---
 
