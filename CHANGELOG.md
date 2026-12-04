@@ -1,5 +1,25 @@
 # 更新记录
 
+## 0.1.046
+
+### 模型核心能力十阶段全面升级、深度安全并发加固与桌面端诊断联动
+- **代码搜索、编辑精度与原生 LSP 语义导航（阶段 1–2）**：
+  - 增强工作区精确搜索、大文件零开销符号骨架提取（`repo_map` / `file_outline` / `read_symbol`）与写入/补丁后即时语法诊断标注；
+  - 扩展原生 LSP 能力覆盖（`lsp_hover`、`lsp_document_symbols`、`lsp_workspace_symbols`、`lsp_implementations`、`lsp_call_hierarchy`、`lsp_code_actions`、`lsp_apply_code_action`）。
+- **富文档、多模态读取与 Browser Use 无障碍调试（阶段 3–4）**：
+  - 打通 `.docx`/`.xlsx`/`.pptx`/`.pdf` 与图片/音视频多模态文件读取通路，支持 PDF 分页视觉渲染与尺寸校验入库；
+  - 升级 Browser Use 无障碍语义树快照（`browser_a11y_tree` 短引用 `e1`/`e2`、敏感字段脱敏）与语义点击/输入、多标签页管理、CDP 网络请求监控（`browser_network`）、显式条件等待（`browser_wait_for`）、受限工作区文件上传与原生弹窗处理（`browser_dialog`）。
+- **OpenAI Responses / Google Gemini 原生协议与 MCP 生态补齐（阶段 5–6）**：
+  - 接入 `openai-responses`（含 `reasoning.encrypted_content` 跨轮透传）与 `gemini` 原生流式协议（含 JSON Schema 递归清洗、`thinkingConfig` 分级配置与 `thoughtSignature` 签名回放）；
+  - 补齐 Outbound MCP 客户端 `Roots` 自动同步、`Resources`/`Prompts` 动态能力暴露（零冷启动 token 开销）及 Inbound Reeve MCP Server 项目上下文与代码审阅能力。
+- **结构化联网搜索、动态 SPA 抓取与混合语义记忆保鲜（阶段 7–8）**：
+  - `web_search` 支持 Tavily、Brave、Exa、Serper、SearXNG 结构化源与 `auto` 故障降级；`web_fetch` 支持 SPA 空壳检测自动切换无头渲染（含落地 URL 二次 SSRF 防护）、远程 PDF/RSS 解析与二进制防护；
+  - 构建零依赖混合语义检索（BM25+ + 本地 192 维/可选外部 Embedding + RRF 融合）、基于工作区真实路径存在的记忆保鲜评估（严格阻止软链逃逸探测）、写入近义冲突提示及 KV Cache 友好的置顶记忆保鲜提醒。
+- **有状态计算沙箱、程序化只读编排与测试诊断评测闭环（阶段 9–10）**：
+  - `code_exec` 升级为 Python/JS 长驻有状态隔离沙箱内核，新增基于 `stdin`/`stdout` 零端口帧协议的 `reeve.call`/`reeve.call_batch` 只读工具并发编排，支持 Matplotlib/产物目录图片自动进入 `MediaStore` 视觉回传及空闲会话 LRU 安全淘汰；
+  - 新增多框架（Go/Pytest/Vitest/Bun/Cargo/编译器）测试失败解析、65% 失败现场 `failure_focus` 压缩、`read_test_run(failuresOnly, compareWithRunId)` 跨次回归/Flaky 识别，以及 `RunEvalSuite` 结构化评测记分卡与门禁；
+  - 同步新增 HTTP 端点 `GET /api/projects/{projectId}/memories/audit` 与 `GET /api/projects/{projectId}/test-runs/{id}/diagnostics`，并在桌面端联动「项目记忆库 → 保鲜巡检」、需求测试「诊断」与回归对比卡片及阶段 1–10 工具中文摘要。
+
 ## 0.1.045
 
 ### 三路更新源自动切换、GitHub 403 限流修复、多仓库 Issue 聚合与避坑误触修复
