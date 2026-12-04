@@ -1,5 +1,19 @@
 # 更新记录
 
+## 0.1.045
+
+### 三路更新源自动切换、GitHub 403 限流修复、多仓库 Issue 聚合与避坑误触修复
+- **更新与下载三路源切换（`自动` / `GitHub` / `Gitee`）与双平台发布流水线**：
+  - 桌面端「设置 → 更新」与侧边栏更新浮层升级为「自动 / GitHub / Gitee」三路分段切换（默认 `自动` 优先探测 GitHub，12 秒超时或受阻时自动无缝回退至 Gitee `mokitaCheng/reeve-releases` 镜像），报错横幅新增一键切源重检按钮；
+  - `install.sh` / `install.ps1` 支持 `--source auto|github|gitee` 与 `REEVE_SOURCE` 自动回退及网络超时保护；
+  - 新增 `scripts/sync-gitee-releases.py` 统一将白名单门户与全平台 Release 资产幂等发布到 Gitee，并通过 `scripts/local-release.sh --with-gitee` 与 GitHub 发布联动。
+- **修复 Git 面板 `PR / Issues` GitHub 403 匿名限流与新增多仓库 Issue 聚合**：
+  - 修复 macOS/Linux GUI 启动环境缺少 Homebrew `PATH` 导致找不到 `gh` CLI 从而触发 GitHub 匿名 403 限流的问题：补充常见 Homebrew/系统路径探测、`~/.config/gh/hosts.yml` 只读回退与进程内短时缓存，并在遇到限流时展示清晰的授权指引；
+  - 新增项目级「关联 Issue 仓」能力，支持在 `PR / Issues` 面板关联外部发布/反馈仓库（支持 GitHub、GitLab、自建 GitLab 及 Gitee，`owner/repo` 或完整链接均可解析），配置持久化在 `.reeve/forge.json` 并自动写入 `.git/info/exclude` 不污染 Git 状态；聚合展示各仓开放 Issues，支持来源徽章、按仓筛选及附带完整仓库名与编号（兼容 Gitee 字母数字编号）一键「发至对话」。
+- **修复普通对话误触发「待确认避坑（验收打回）」横幅**：
+  - 区分「Review 阶段普通多轮追问」与「看板显式打回（验收退回进行中）/ Diff 审阅退回」，普通追问不再误触 `board_rework` 避坑蒸馏；
+  - 补齐「开启避坑注入」开关（`InjectPitfalls`）在后端蒸馏与前端候选横幅中的完整拦截守卫。
+
 ## 0.1.044
 
 ### Windows 11 命令执行与跨平台规范化修复、行内 `@` 引用去重及 Gitee 镜像更新源支持

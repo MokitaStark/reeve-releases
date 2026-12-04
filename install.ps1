@@ -16,14 +16,14 @@ try {
 } catch {}
 
 $AppName = "Reeve"
-$Source = if ($env:REEVE_SOURCE) { $env:REEVE_SOURCE.Trim().ToLowerInvariant() } else { "github" }
-if ($Source -ne "github" -and $Source -ne "gitee") {
-    throw "不支持的下载源: $Source（可选值: github, gitee）"
+$RequestedSource = if ($env:REEVE_SOURCE) { $env:REEVE_SOURCE.Trim().ToLowerInvariant() } else { "github" }
+if ($RequestedSource -ne "auto" -and $RequestedSource -ne "github" -and $RequestedSource -ne "gitee") {
+    throw "不支持的下载源: $RequestedSource（可选值: auto, github, gitee）"
 }
-$DefaultReleaseRepo = if ($Source -eq "gitee") { "mokitaCheng/reeve-releases" } else { "MokitaStark/reeve-releases" }
-$DefaultReleaseBase = if ($Source -eq "gitee") { "https://gitee.com" } else { "https://github.com" }
-$ReleaseRepo = if ($env:REEVE_RELEASE_REPO) { $env:REEVE_RELEASE_REPO } else { $DefaultReleaseRepo }
-$GitHubBase = if ($env:REEVE_GITHUB_BASE) { $env:REEVE_GITHUB_BASE.TrimEnd('/') } else { $DefaultReleaseBase }
+$SourceCandidates = if ($RequestedSource -eq "auto") { @("github", "gitee") } else { @($RequestedSource) }
+$Source = $SourceCandidates[0]
+$ReleaseRepo = "MokitaStark/reeve-releases"
+$GitHubBase = "https://github.com"
 $UpdatePublicKey = if ($env:REEVE_UPDATE_PUBLIC_KEY) { $env:REEVE_UPDATE_PUBLIC_KEY.Trim() } else { "ZkdQ9//91Bgho1v91l2J/cd5LYI4htz58Lml9YZ7uvw=" }
 $InstallDeps = ($env:REEVE_INSTALL_DEPS -eq "1")
 $CheckOnly = ($env:REEVE_CHECK_ONLY -eq "1")
@@ -280,37 +280,63 @@ public static class ReeveEd25519Verifier {
     return [ReeveEd25519Verifier]::Verify($DigestBytes, $SigBytes, $PubBytes)
 }
 
-# 2. 获取最新发行版清单（支持 GitHub Releases Web 直连与 Gitee 镜像源）
-Assert-ValidReleaseRepo $ReleaseRepo
-Assert-HttpsReleaseBase $GitHubBase
-if ($Source -eq "gitee") {
-    $LatestApiUrl = "$GitHubBase/api/v5/repos/$ReleaseRepo/releases/latest"
-    $LatestResp = Invoke-WebRequest -Uri $LatestApiUrl -UseBasicParsing
-    Assert-HttpsResponseScheme $LatestResp $LatestApiUrl
-    $LatestText = if ($LatestResp.Content -is [byte[]]) {
-        [System.Text.Encoding]::UTF8.GetString($LatestResp.Content)
-    } else {
-        [string]$LatestResp.Content
+# 2. 获取最新发行版清单（支持 auto 自动回退、GitHub 与 Gitee 镜像源）
+$Manifest = $null
+$ManifestUrl = ""
+$LastManifestErr = $null
+for ($idx = 0; $idx -lt $SourceCandidates.Count; $idx++) {
+    $CandSource = $SourceCandidates[$idx]
+    $DefaultRepoForCand = if ($CandSource -eq "gitee") { "mokitaCheng/reeve-releases" } else { "MokitaStark/reeve-releases" }
+    $DefaultBaseForCand = if ($CandSource -eq "gitee") { "https://gitee.com" } else { "https://github.com" }
+    $CandRepo = if ($env:REEVE_RELEASE_REPO) { $env:REEVE_RELEASE_REPO } else { $DefaultRepoForCand }
+    $CandBase = if ($env:REEVE_GITHUB_BASE) { $env:REEVE_GITHUB_BASE.TrimEnd('/') } else { $DefaultBaseForCand }
+    Assert-ValidReleaseRepo $CandRepo
+    Assert-HttpsReleaseBase $CandBase
+    try {
+        if ($CandSource -eq "gitee") {
+            $LatestApiUrl = "$CandBase/api/v5/repos/$CandRepo/releases/latest"
+            $LatestResp = Invoke-WebRequest -Uri $LatestApiUrl -UseBasicParsing
+            Assert-HttpsResponseScheme $LatestResp $LatestApiUrl
+            $LatestText = if ($LatestResp.Content -is [byte[]]) {
+                [System.Text.Encoding]::UTF8.GetString($LatestResp.Content)
+            } else {
+                [string]$LatestResp.Content
+            }
+            $LatestInfo = $LatestText | ConvertFrom-Json
+            $LatestTag = [string]$LatestInfo.tag_name
+            if (-not $LatestTag -or $LatestTag -notmatch '^desktop-v[0-9A-Za-z._-]+$') {
+                throw "无法从 Gitee 接口解析合法发布标签: $LatestTag"
+            }
+            $CandManifestUrl = "$CandBase/$CandRepo/releases/download/$LatestTag/update-$Target.json"
+        } else {
+            $CandManifestUrl = "$CandBase/$CandRepo/releases/latest/download/update-$Target.json"
+        }
+        Write-Step "2/3 获取最新发行版清单 ($CandManifestUrl)"
+        $ManifestResp = Invoke-WebRequest -Uri $CandManifestUrl -UseBasicParsing
+        Assert-HttpsResponseScheme $ManifestResp $CandManifestUrl
+        # GitHub Releases 常以 application/octet-stream 下发 .json 资产，PowerShell 5.1 下 Content 为 byte[]
+        $ManifestText = if ($ManifestResp.Content -is [byte[]]) {
+            [System.Text.Encoding]::UTF8.GetString($ManifestResp.Content)
+        } else {
+            [string]$ManifestResp.Content
+        }
+        $Manifest = $ManifestText | ConvertFrom-Json
+        $ManifestUrl = $CandManifestUrl
+        $Source = $CandSource
+        $ReleaseRepo = $CandRepo
+        $GitHubBase = $CandBase
+        break
+    } catch {
+        $LastManifestErr = $_
+        if ($idx + 1 -lt $SourceCandidates.Count) {
+            Write-Warn "从 $CandSource 获取清单失败，自动切换下一源重试..."
+        }
     }
-    $LatestInfo = $LatestText | ConvertFrom-Json
-    $LatestTag = [string]$LatestInfo.tag_name
-    if (-not $LatestTag -or $LatestTag -notmatch '^desktop-v[0-9A-Za-z._-]+$') {
-        throw "无法从 Gitee 接口解析合法发布标签: $LatestTag"
-    }
-    $ManifestUrl = "$GitHubBase/$ReleaseRepo/releases/download/$LatestTag/update-$Target.json"
-} else {
-    $ManifestUrl = "$GitHubBase/$ReleaseRepo/releases/latest/download/update-$Target.json"
 }
-Write-Step "2/3 获取最新发行版清单 ($ManifestUrl)"
-$ManifestResp = Invoke-WebRequest -Uri $ManifestUrl -UseBasicParsing
-Assert-HttpsResponseScheme $ManifestResp $ManifestUrl
-# GitHub Releases 常以 application/octet-stream 下发 .json 资产，PowerShell 5.1 下 Content 为 byte[]
-$ManifestText = if ($ManifestResp.Content -is [byte[]]) {
-    [System.Text.Encoding]::UTF8.GetString($ManifestResp.Content)
-} else {
-    [string]$ManifestResp.Content
+if (-not $Manifest) {
+    if ($LastManifestErr) { throw $LastManifestErr }
+    throw "无法获取最新发行版清单"
 }
-$Manifest = $ManifestText | ConvertFrom-Json
 $Version = [string]$Manifest.version
 if (-not $Version -or $Version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$') {
     throw "无法从 $ManifestUrl 解析合法版本号: $Version"

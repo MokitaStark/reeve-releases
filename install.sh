@@ -3,6 +3,8 @@
 #
 # 一键检测环境并安装最新版 Reeve：
 #   curl -fsSL https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.sh | sh
+#   （自动优先 GitHub、失败后自动回退 Gitee）：
+#   curl -fsSL https://gitee.com/mokitaCheng/reeve-releases/raw/main/install.sh | REEVE_SOURCE=auto sh
 #   （国内镜像 Gitee 源）：
 #   curl -fsSL https://gitee.com/mokitaCheng/reeve-releases/raw/main/install.sh | REEVE_SOURCE=gitee sh
 #
@@ -37,7 +39,7 @@ usage() {
 用法: sh install.sh [选项]
 
 选项:
-  --source <SRC>   指定下载源（github 或 gitee，默认 github）
+  --source <SRC>   指定下载源（auto、github 或 gitee，默认 github；auto 优先 GitHub 失败回退 Gitee）
   --install-deps   自动调用系统包管理器 (brew/apt/dnf/pacman) 安装缺失的推荐环境依赖
   --check-only     仅执行宿主机环境检测，不下载或安装 $APP_NAME
   --no-open        安装完成后不自动启动 $APP_NAME
@@ -45,7 +47,7 @@ usage() {
   -h, --help       显示本帮助信息
 
 环境变量:
-  REEVE_SOURCE=gitee     切换默认下载源至 Gitee 镜像仓库
+  REEVE_SOURCE=auto|github|gitee  指定默认下载源（支持 auto 自动回退 Gitee）
   REEVE_INSTALL_DEPS=1   等同于 --install-deps
   REEVE_INSTALL_DIR=...  自定义安装目录（macOS 默认 /Applications 或 ~/Applications，Linux 默认 ~/.local/reeve.app）
   REEVE_NO_OPEN=1        等同于 --no-open
@@ -78,19 +80,19 @@ fetch_text() {
 	if has_cmd curl; then
 		case "$url" in
 		https://*)
-			curl -fsSL --proto '=https' --tlsv1.2 "$url"
+			curl -fsSL --connect-timeout 10 --max-time 30 --proto '=https' --tlsv1.2 "$url"
 			;;
 		*)
-			curl -fsSL "$url"
+			curl -fsSL --connect-timeout 10 --max-time 30 "$url"
 			;;
 		esac
 	elif has_cmd wget; then
 		case "$url" in
 		https://*)
-			wget -qO- --https-only "$url"
+			wget -qO- --timeout=25 --tries=1 --https-only "$url"
 			;;
 		*)
-			wget -qO- "$url"
+			wget -qO- --timeout=25 --tries=1 "$url"
 			;;
 		esac
 	else
@@ -847,26 +849,25 @@ EOF
 }
 
 configure_source_defaults() {
-	normalized_source="$(printf '%s' "${SOURCE:-}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
-	case "$normalized_source" in
-	"" | github)
-		SOURCE="github"
+	active_source="$1"
+	case "$active_source" in
+	github)
 		GITHUB_BASE="${CUSTOM_GITHUB_BASE:-https://github.com}"
 		RELEASE_REPO="${CUSTOM_RELEASE_REPO:-MokitaStark/reeve-releases}"
 		;;
 	gitee)
-		SOURCE="gitee"
 		GITHUB_BASE="${CUSTOM_GITHUB_BASE:-https://gitee.com}"
 		RELEASE_REPO="${CUSTOM_RELEASE_REPO:-mokitaCheng/reeve-releases}"
 		;;
 	*)
-		fail "不支持的下载源: $SOURCE（可选值: github, gitee）"
+		fail "不支持的下载源: $active_source（可选值: auto, github, gitee）"
 		;;
 	esac
 }
 
-resolve_latest_manifest() {
-	configure_source_defaults
+try_resolve_manifest_from_source() {
+	active_source="$1"
+	configure_source_defaults "$active_source"
 	case "$RELEASE_REPO" in
 	*/*) ;;
 	*) fail "RELEASE_REPO 格式非法: $RELEASE_REPO" ;;
@@ -875,25 +876,25 @@ resolve_latest_manifest() {
 		fail "RELEASE_REPO 格式非法: $RELEASE_REPO"
 	fi
 	validate_base_url "$GITHUB_BASE"
-	if [ "$SOURCE" = "gitee" ]; then
+	if [ "$active_source" = "gitee" ]; then
 		latest_api="${GITHUB_BASE%/}/api/v5/repos/${RELEASE_REPO}/releases/latest"
-		latest_json="$(fetch_text "$latest_api")" || fail "无法获取 Gitee 最新发布信息: $latest_api"
+		latest_json="$(fetch_text "$latest_api" 2>/dev/null)" || return 1
 		latest_tag="$(parse_json_string "tag_name" "$latest_json")"
 		if ! printf '%s' "$latest_tag" | grep -Eq '^desktop-v[0-9A-Za-z._-]+$'; then
-			fail "解析 Gitee 最新发布标签失败: ${latest_tag}"
+			return 1
 		fi
 		manifest_url="${GITHUB_BASE%/}/${RELEASE_REPO}/releases/download/${latest_tag}/update-${TARGET}.json"
 	else
 		manifest_url="${GITHUB_BASE%/}/${RELEASE_REPO}/releases/latest/download/update-${TARGET}.json"
 	fi
 	info "2/3 获取最新发行版清单 ($manifest_url)"
-	manifest_json="$(fetch_text "$manifest_url")" || fail "无法获取 $TARGET 的更新清单，请检查网络连接"
+	manifest_json="$(fetch_text "$manifest_url" 2>/dev/null)" || return 1
 	VERSION="$(parse_json_string "version" "$manifest_json")"
 	ARCHIVE_URL="$(parse_json_string "url" "$manifest_json")"
 	SIGNATURE="$(parse_json_string "signature" "$manifest_json")"
 	EXPECTED_SIZE="$(parse_json_int "size" "$manifest_json")"
 	if [ -z "$VERSION" ] || [ -z "$ARCHIVE_URL" ] || [ -z "$SIGNATURE" ]; then
-		fail "解析更新清单失败（缺少版本、下载地址或 Ed25519 签名）: $manifest_url"
+		return 1
 	fi
 	validate_version_string "$VERSION"
 	expected_archive_url="${GITHUB_BASE%/}/${RELEASE_REPO}/releases/download/desktop-v${VERSION}/${SLUG}-${VERSION}-${TARGET}.tar.gz"
@@ -904,10 +905,37 @@ resolve_latest_manifest() {
 			fail "更新清单中的安装包地址异常: ${ARCHIVE_URL}（期望 ${expected_archive_url}）"
 		fi
 	fi
-	if [ "$SOURCE" = "gitee" ]; then
+	if [ "$active_source" = "gitee" ]; then
 		ARCHIVE_URL="$expected_archive_url"
 	fi
-	ok "最新版本: v${VERSION}（源: ${SOURCE}）"
+	SOURCE="$active_source"
+	ok "最新版本: v${VERSION}（源: ${active_source}）"
+	return 0
+}
+
+resolve_latest_manifest() {
+	normalized_source="$(printf '%s' "${SOURCE:-github}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+	case "$normalized_source" in
+	auto)
+		if try_resolve_manifest_from_source "github"; then
+			return 0
+		fi
+		warn "GitHub 更新源暂不可达，自动切换为 Gitee 镜像源重试..."
+		if try_resolve_manifest_from_source "gitee"; then
+			return 0
+		fi
+		fail "无法从 GitHub 或 Gitee 获取 $TARGET 的更新清单，请检查网络连接"
+		;;
+	"" | github)
+		try_resolve_manifest_from_source "github" || fail "无法获取 $TARGET 的更新清单，请检查网络连接"
+		;;
+	gitee)
+		try_resolve_manifest_from_source "gitee" || fail "无法从 Gitee 镜像源获取 $TARGET 的更新清单，请检查网络连接或仓库公开状态"
+		;;
+	*)
+		fail "不支持的下载源: $SOURCE（可选值: auto, github, gitee）"
+		;;
+	esac
 }
 
 uninstall_reeve() {
