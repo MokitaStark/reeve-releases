@@ -1,5 +1,19 @@
 # 更新记录
 
+## 0.1.044
+
+### Windows 11 命令执行与跨平台规范化修复、行内 `@` 引用去重及 Gitee 镜像更新源支持
+- **Windows 11 `run_command` 跨平台规范化与沙箱加固**：
+  - 新增跨平台命令规范化解析：当整条命令行（如 `git -C backend log --all --pretty=format:%an --no-merges`）直接传入 `command` 字段时自动按平台词法拆分（保留 Windows 路径反斜杠且不误判 `%an` 格式占位符），含管道/逻辑链/重定向等 Shell 语法时自动路由宿主 Shell（PowerShell 采用 UTF-16LE `-EncodedCommand` 与 UTF-8 输出编码，避免转义与中文乱码）；
+  - 针对 Windows `%PATH%` 缺失独立可执行文件的情况，为 `pwd`、`which`、`env`/`printenv`、`ls`、`cat` 及 `dir`/`echo`/`del`/`mkdir` 等 `cmd.exe` 内置命令提供自动兜底（若系统 PATH 已存在原生可执行文件则优先使用原生程序）；
+  - 加固 Windows 子进程与沙箱隔离：子进程自动隐藏控制台黑框（`HideWindow` / `CREATE_NO_WINDOW`）、沙箱支持 `.cmd`/`.bat` 自动经 `cmd.exe` 启动与原样 `WindowsCmdLine` 透传；安全审批层共享同一命令规范化逻辑并补全 Windows 高危命令识别。
+- **用户消息气泡升级为 Claude Code 风格悬浮等高方卡并消除行内 `@` 引用重复**：
+  - 用户消息附件（图片、16:9 视频播放封面、文档/源码/目录方卡）统一右对齐悬浮于文字气泡正上方，统一采用 `100px` 等高紧凑方卡体系，多图超过 4 张自动在第 4 格叠加 `+N` 遮罩，纯附件无文字消息不再渲染空白文字气泡；
+  - 用户消息正文已渲染行内 `@` 胶囊的文件/文件夹引用不再在气泡外部或输入台上方重复生成附件卡片（图片文件引用仍保留缩略图预览）。
+- **支持切换 Gitee 国内镜像更新源与安装脚本镜像源**：
+  - 桌面端「设置 → 更新」新增 GitHub / Gitee 更新源切换并持久化偏好，通过 `mokitaCheng/reeve-releases` 镜像同步拉取清单与更新包并保持相同的签名校验链路；
+  - `install.sh` 与 `install.ps1` 同步支持 `--source gitee` / `REEVE_SOURCE=gitee` 镜像下载安装。
+
 ## 0.1.043
 
 ### 文件预览标签栏右键快捷关闭菜单

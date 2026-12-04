@@ -2,20 +2,28 @@
 #
 # 一键检测环境并安装最新版 Reeve：
 #   irm https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.ps1 | iex
+#   （国内镜像 Gitee 源）：
+#   $env:REEVE_SOURCE="gitee"; irm https://gitee.com/mokitaCheng/reeve-releases/raw/main/install.ps1 | iex
 #
 # 自动补齐缺失环境依赖 (Git / Ripgrep / Node.js) 并安装 Reeve：
 #   $env:REEVE_INSTALL_DEPS="1"; irm https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.ps1 | iex
 
 $ErrorActionPreference = "Stop"
 
-# PowerShell 5.1 默认可能禁用 TLS 1.2，连接 GitHub Releases 前需显式开启
+# PowerShell 5.1 默认可能禁用 TLS 1.2，连接 GitHub/Gitee Releases 前需显式开启
 try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 } catch {}
 
 $AppName = "Reeve"
-$ReleaseRepo = if ($env:REEVE_RELEASE_REPO) { $env:REEVE_RELEASE_REPO } else { "MokitaStark/reeve-releases" }
-$GitHubBase = if ($env:REEVE_GITHUB_BASE) { $env:REEVE_GITHUB_BASE.TrimEnd('/') } else { "https://github.com" }
+$Source = if ($env:REEVE_SOURCE) { $env:REEVE_SOURCE.Trim().ToLowerInvariant() } else { "github" }
+if ($Source -ne "github" -and $Source -ne "gitee") {
+    throw "不支持的下载源: $Source（可选值: github, gitee）"
+}
+$DefaultReleaseRepo = if ($Source -eq "gitee") { "mokitaCheng/reeve-releases" } else { "MokitaStark/reeve-releases" }
+$DefaultReleaseBase = if ($Source -eq "gitee") { "https://gitee.com" } else { "https://github.com" }
+$ReleaseRepo = if ($env:REEVE_RELEASE_REPO) { $env:REEVE_RELEASE_REPO } else { $DefaultReleaseRepo }
+$GitHubBase = if ($env:REEVE_GITHUB_BASE) { $env:REEVE_GITHUB_BASE.TrimEnd('/') } else { $DefaultReleaseBase }
 $UpdatePublicKey = if ($env:REEVE_UPDATE_PUBLIC_KEY) { $env:REEVE_UPDATE_PUBLIC_KEY.Trim() } else { "ZkdQ9//91Bgho1v91l2J/cd5LYI4htz58Lml9YZ7uvw=" }
 $InstallDeps = ($env:REEVE_INSTALL_DEPS -eq "1")
 $CheckOnly = ($env:REEVE_CHECK_ONLY -eq "1")
@@ -272,10 +280,27 @@ public static class ReeveEd25519Verifier {
     return [ReeveEd25519Verifier]::Verify($DigestBytes, $SigBytes, $PubBytes)
 }
 
-# 2. 获取最新发行版清单（通过 GitHub Releases Web 直连，避免 REST API 403 限流）
+# 2. 获取最新发行版清单（支持 GitHub Releases Web 直连与 Gitee 镜像源）
 Assert-ValidReleaseRepo $ReleaseRepo
 Assert-HttpsReleaseBase $GitHubBase
-$ManifestUrl = "$GitHubBase/$ReleaseRepo/releases/latest/download/update-$Target.json"
+if ($Source -eq "gitee") {
+    $LatestApiUrl = "$GitHubBase/api/v5/repos/$ReleaseRepo/releases/latest"
+    $LatestResp = Invoke-WebRequest -Uri $LatestApiUrl -UseBasicParsing
+    Assert-HttpsResponseScheme $LatestResp $LatestApiUrl
+    $LatestText = if ($LatestResp.Content -is [byte[]]) {
+        [System.Text.Encoding]::UTF8.GetString($LatestResp.Content)
+    } else {
+        [string]$LatestResp.Content
+    }
+    $LatestInfo = $LatestText | ConvertFrom-Json
+    $LatestTag = [string]$LatestInfo.tag_name
+    if (-not $LatestTag -or $LatestTag -notmatch '^desktop-v[0-9A-Za-z._-]+$') {
+        throw "无法从 Gitee 接口解析合法发布标签: $LatestTag"
+    }
+    $ManifestUrl = "$GitHubBase/$ReleaseRepo/releases/download/$LatestTag/update-$Target.json"
+} else {
+    $ManifestUrl = "$GitHubBase/$ReleaseRepo/releases/latest/download/update-$Target.json"
+}
 Write-Step "2/3 获取最新发行版清单 ($ManifestUrl)"
 $ManifestResp = Invoke-WebRequest -Uri $ManifestUrl -UseBasicParsing
 Assert-HttpsResponseScheme $ManifestResp $ManifestUrl
