@@ -1,5 +1,16 @@
 # 更新记录
 
+## 0.1.048
+
+### 对话流渲染流畅性打磨与 Agent 执行引擎鲁棒性升级
+- **桌面端与原生移动端对话流流畅性优化**：
+  - **桌面端防闪烁与视口锁**：移除多路并发流 Key 中的切片下标 `idx`，流式态跳过路径折叠以保护 `markdown.Stream` `ByWord` 逐字揭示前缀稳定性并命中帧间清洗缓存；`setToolExpandedWithDefault` 展开/收起前统一调用 `HoldPlace()` 防止贴底态视口跳动；修复并行子流 `saved` 交接漏拉消息，并预计算 Aide IM 列表行元数据消除每帧 $O(N^2)$ 回溯。
+  - **原生移动端合批与防乱序**：WS 流式 delta 新增 24ms 刷新合批并按会话与事件类型过滤冗余刷新；会话加载接入 `inFlight + pending + epoch` 合并防乱序，历史前插引入 `HoldPlace()`；乐观用户气泡在落库前保留防闪失，按主题缓存复用 `markdown.Theme`。
+- **Agent 执行引擎与工具集鲁棒性增强**：
+  - **长任务自愈与压缩重试**：Goal 纯文本或工具调用参数/空正文触达 `OUTPUT_LIMIT` 时触发有界自动续写与拆块纠偏重跑（最多 2 次）；上下文压缩请求接入 `callProviderWithRetry` 抗 429/5xx 瞬态失败；
+  - **子智能体与委派对齐主循环**：`subagent` 与 `delegate` 统一接入只读工具并发批处理、有界畸形参数/上下文溢出自愈及多模态图片附件透传；
+  - **防空转与文件工具精度**：`trackToolOutcomeWithTrip` 扩展覆盖 `code_exec` 与 `run_test_suite` 非零/失败状态，新增针对“改文件+报同错”的累计震荡检测；`apply_patch` `edits` 模式与文本补丁补齐 CRLF 兼容、模糊缩进重对齐、最近行号及最新 revision 提示；`grep_search` 与 `glob` 支持 `.gitignore` 规则过滤并在单目录超上限时显式标记截断。
+
 ## 0.1.047
 
 ### 顶栏去胶囊与右侧面板一体化包裹、插件图标横向滚动与冻结
