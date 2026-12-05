@@ -33,9 +33,9 @@ Reeve 的外观主题插件采用纯声明式 JSON（`kind: "theme"`），单个
 
 ---
 
-## 2. 全部 19 个允许的调色板令牌（Tokens）
+## 2. 全部 20 个允许的调色板令牌（Tokens）
 
-除下表列出的 19 个键名外，写入任何其他键名都会触发校验拒绝：
+除下表列出的 20 个键名外，写入任何其他键名都会触发校验拒绝：
 
 | 类别 | 令牌名 | 必填 | 设计建议与 Alpha 透明度技巧 |
 | --- | --- | --- | --- |
@@ -135,7 +135,7 @@ Reeve 的外观主题插件采用纯声明式 JSON（`kind: "theme"`），单个
 node -e '
 const fs = require("node:fs");
 const m = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-const allowedTop = new Set(["id","name","version","kind","description","author","themes"]);
+const allowedTop = new Set(["manifestVersion","contractVersion","id","name","version","kind","description","author","icon","engines","releaseNotes","themes","runningCardEffects","reasoningHuds"]);
 const allowedTok = new Set(["background","gradientFrom","gradientTo","ambientGlow","ambientGlowSecondary","text","surface","surfaceHover","surfacePressed","border","textMuted","accent","accentHover","accentPressed","accentText","focus","selection","success","warning","danger"]);
 const hexRe = /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/;
 for (const k of Object.keys(m)) if (!allowedTop.has(k)) throw new Error("未知顶层字段: " + k);
@@ -158,4 +158,4 @@ console.log("主题清单校验通过:", m.id, "共", m.themes.length, "套主�
 
 ## 5. 工作台表面材质与全量面板清单
 
-工作台所有面板按 L0（画布）→ L1（真实 Alpha 滚动边缘遮罩）→ L2（对话流 Liquid Glass 浮层）→ L3（侧栏/弹窗 Frosted Glass）→ L4（内容与语义层）分级映射上述 19 个令牌。编写或微调主题插件时，请同步核对源码仓库 `docs/43-工作台视觉材质与主题规范.md` 中的全量面板清单（尤其关注 `surface` 透明度对 L2 Liquid Glass 卡片与输入台的影响）。
+工作台所有面板按 L0（画布）→ L1（真实 Alpha 滚动边缘遮罩）→ L2（对话流 Liquid Glass 浮层）→ L3（侧栏/弹窗 Frosted Glass）→ L4（内容与语义层）分级映射上述 20 个令牌。编写或微调主题插件时，请同步核对源码仓库 `docs/43-工作台视觉材质与主题规范.md` 中的全量面板清单（尤其关注 `surface` 透明度对 L2 Liquid Glass 卡片与输入台的影响）。
