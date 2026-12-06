@@ -2,18 +2,24 @@
 
 ## 0.1.050
 
-### 准实时远程桌面操控 v1、Cloud Agent Node、云端回流与离线指令队列
-- **准实时远程桌面操控与多端安全门禁**：
-  - 后端升级 L1 JPEG 远程桌面帧流（`/api/computer/stream/ws`）与单在途 ACK 覆写旧帧背压控制，完整支持移动/拖拽/右键/双击/滚动/组合快捷键/窗口与多显示器切换及系统剪贴板同步；
-  - 远控输入全量接入宿主机确认门、组合键风险校验与急停即时中断，封禁移动端解除急停与通配 WS 票据，修正 HiDPI 逻辑光标缩放、剪贴板 Fail-Closed 审计及客户端 25s Ping 保活与断连零泄漏。
-- **移动端双上游无感切换、iPadOS 分栏与外观同步**：
-  - 基于 `EndpointResolver` 落地 LAN / Tailscale / Cloud Node 双上游自动切换与多设备管理，修复切换设备状态串台、持久化并发锁与分档案生物识别锁；
-  - 交付 iPhone 竖屏「上画面 + 下独立触控板」远控控制台、iPadOS 三栏主从分栏与 Stage Manager 适配、外接鼠键/Pencil 指针与键盘透传、独立远控窗口，以及内置皮肤/20 令牌主题与 `ResolvedGenUIStyle` 跨端同步。
-- **Cloud Agent Node v1、旗舰 CLI 与桌面云端产出回流**：
-  - 交付纯 Go `reeve` CLI（TUI、无头 `run --cloud/--node`、`attach`、`node init/up/status/pair/logs`）及容器化 Cloud Node（默认 `workspace_write` 沙箱、Linux `bwrap --unshare-net` 代理桥接、`/data` 隔离与 `rvn_` 全链路脱敏）；
-  - 桌面端支持 Work/Aide 顶栏载体切换与 Git「云端产出」安全回流（Patch 安全审计、本地基线校验、写锁合入、Worktree/Commit 支持与可逆回滚快照）。
-- **M3-1 离线指令队列（Deferred Queue）全链路闭环**：
-  - 支持电脑离线时由移动端排队本机执行指令、宿主机上线后自动认领执行与租约超时回收；未命中本机已注册项目时强制转入 `pending_confirm` 并在桌面通知中心一键审批，移动端支持队列面板查看、取消、WS 实时刷新与结果会话直达。
+### M0–M4 全端路线图全面交付、移动端流畅性修复与桌面全局设置满幅工作区布局
+- **三端共享底座（`packages/protocol` / `packages/client` / `packages/ui`）与旗舰 CLI（`apps/cli`）**：
+  - 抽离三端共用 Go 客户端 SDK（统一 REST、幂等头、SSE 断点续传、RFC 6455 WS 重连与 `EndpointResolver` 多上游路由），清零桌面端与移动端影子 DTO，并在后端拆出 `AideService`、`ComputeNodeService`、`DesignService`、`CLISessionService` 与 `MediaService`；
+  - 交付纯 Go Bubble Tea 旗舰 CLI（流式 TUI、`@` 引用、`/` 指令、内联 Diff 批注返工、Worktree 隔离、多 Agent 并行泳道、键盘流内审批、`reeve run --json/--cloud/--node`、`attach`、`sync`、`schedule`、`node init/up/status/pair/logs`、`doctor` 及支持 SHA-256 强制验签与原子回滚的 `reeve upgrade`），配套 `deploy/packaging/`（Homebrew / Scoop / Winget）与 6 平台自动化发布流水线。
+- **Cloud Agent Node、Local ↔ Cloud 分层 E2EE 双向同步、离线指令队列与推送中继**：
+  - 容器化 Cloud Node 默认启用 `workspace_write` 沙箱、Linux `bwrap --unshare-net` 代理桥接、`/data` 隔离与 `rvn_` 全链路脱敏，并提供个人云托管演进就绪能力（`/healthz` `/readyz` 无唤醒探针、并发/RPM/存储配额控制、空闲休眠与毫秒级唤醒及 `deploy/cloud-managed/` Fly.io / Kubernetes / Render 模板）；
+  - 交付 SQLite Schema v6 分层增量同步引擎（PBKDF2-SHA256 + AES-256-GCM AAD 端到端加密、`local_only` 隐私记忆三重隔离、凭据黑名单、双版本冲突留痕裁决）、离线指令队列（Deferred Queue 认领/租约回收/桌面审批闭环）及 APNs / FCM 离线推送中继。
+- **插件 OS 级强沙箱、`/create` 全类型闭环与 Aide 个人连接器（86 款官方内置插件）**：
+  - `spawnWorkerPlugin` 正式接入 OS 级命令沙箱（macOS Seatbelt / Linux `bwrap`+Landlock / Windows 受控隔离），将声明式文件/网络权限收敛为运行时强制拦截；
+  - 打通 `/create` 创造模式 4 类插件（`worker` / `config` / `theme` / `genui-style`）一键脚手架生成（`scaffold_plugin`）、`_pluginApprovalPreview` 结构化弹卡审批与 SHA-256 防 TOCTOU 锁定安装；
+  - 新增 `AideConnectorService`（加密凭据存储、HMAC-SHA256 验签、Slack 重放防护、DNS 重绑定 SSRF 防护、原生 RSS/Atom 与 ICS 解析）、`/api/webhooks/aide/{connectorId}` 签名入站网关及官方 `aide-connectors` 内置插件（官方内置插件增至 86 款）。
+- **桌面端全局设置满幅嵌入布局、Design 审计、LoopForge 混编与云端产出回流**：
+  - 全局设置页重构为嵌入主工作区满幅视图（保留最左侧应用图标栏与顶栏，铺满右侧全部工作区并支持 `⌘,` / `Esc` 无闪切关闭），项目设置与个人空间设置保持独立居中弹窗；
+  - 新增 Work/Aide 运行载体切换、Git「云端产出」安全回流（Patch 审计、基线校验、写锁合入与反向可回滚快照）、灵动岛/伴宠云端主动提醒、Design Studio WCAG 2.1 对比度/字阶/多端预览矩阵审计（`/design/audit`）、LoopForge 节点级本机/云端混编与零副作用 Dry-Run 调试，以及 GitHub/Gitee Ed25519 跨三端更新校验加固。
+- **原生移动端（`apps/mobile-native`）准实时远控、全形态适配、小组件桥接与体验修复**：
+  - 基于 `EndpointResolver` 落地 LAN / Tailscale / Cloud Node 双上游自动切换与多设备管理，交付 L1 JPEG 准实时远程桌面操控（移动/拖拽/右键/双击/滚动/快捷键/窗口与多显示器切换/剪贴板同步/急停红线）、iPhone Duo（5.4" 外屏 / 7.6" 内屏 / 45°–120° 悬停折态迷你笔记本远控 / 20pt 中缝避让）与 iPadOS 三栏分栏/外接键鼠/独立远控与终端窗口；
+  - 补齐语音转写（ASR / Live Voice）、系统 Share Sheet 投喂、AES-256-GCM 离线缓存阅读、桌面小组件脱敏快照与生物锁保护 `reeve://widget?...` 深链，以及 App Store `PrivacyInfo.xcprivacy` / Android AppWidget / Google Play 数据安全清单门禁；
+  - 修复移动端 iOS 个人团队签名编译、会话历史记录加载、用户消息气泡右对齐排版，以及长对话滚动掉帧卡顿问题。
 
 ## 0.1.049
 
