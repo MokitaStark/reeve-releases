@@ -1,5 +1,20 @@
 # 更新记录
 
+## 0.1.050
+
+### 准实时远程桌面操控 v1、Cloud Agent Node、云端回流与离线指令队列
+- **准实时远程桌面操控与多端安全门禁**：
+  - 后端升级 L1 JPEG 远程桌面帧流（`/api/computer/stream/ws`）与单在途 ACK 覆写旧帧背压控制，完整支持移动/拖拽/右键/双击/滚动/组合快捷键/窗口与多显示器切换及系统剪贴板同步；
+  - 远控输入全量接入宿主机确认门、组合键风险校验与急停即时中断，封禁移动端解除急停与通配 WS 票据，修正 HiDPI 逻辑光标缩放、剪贴板 Fail-Closed 审计及客户端 25s Ping 保活与断连零泄漏。
+- **移动端双上游无感切换、iPadOS 分栏与外观同步**：
+  - 基于 `EndpointResolver` 落地 LAN / Tailscale / Cloud Node 双上游自动切换与多设备管理，修复切换设备状态串台、持久化并发锁与分档案生物识别锁；
+  - 交付 iPhone 竖屏「上画面 + 下独立触控板」远控控制台、iPadOS 三栏主从分栏与 Stage Manager 适配、外接鼠键/Pencil 指针与键盘透传、独立远控窗口，以及内置皮肤/20 令牌主题与 `ResolvedGenUIStyle` 跨端同步。
+- **Cloud Agent Node v1、旗舰 CLI 与桌面云端产出回流**：
+  - 交付纯 Go `reeve` CLI（TUI、无头 `run --cloud/--node`、`attach`、`node init/up/status/pair/logs`）及容器化 Cloud Node（默认 `workspace_write` 沙箱、Linux `bwrap --unshare-net` 代理桥接、`/data` 隔离与 `rvn_` 全链路脱敏）；
+  - 桌面端支持 Work/Aide 顶栏载体切换与 Git「云端产出」安全回流（Patch 安全审计、本地基线校验、写锁合入、Worktree/Commit 支持与可逆回滚快照）。
+- **M3-1 离线指令队列（Deferred Queue）全链路闭环**：
+  - 支持电脑离线时由移动端排队本机执行指令、宿主机上线后自动认领执行与租约超时回收；未命中本机已注册项目时强制转入 `pending_confirm` 并在桌面通知中心一键审批，移动端支持队列面板查看、取消、WS 实时刷新与结果会话直达。
+
 ## 0.1.049
 
 ### 桌面端对话流风格统一与引导中断收尾优化
