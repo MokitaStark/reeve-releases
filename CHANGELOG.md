@@ -1,8 +1,28 @@
 # 更新记录
 
+## 0.1.052
+
+### MyGo 1.0 全端迁移、跨端稳定性与安全纵深加固、新版官网上线
+- **MyGo `v1.0.0-beta.11` 迁移与 `packages/ui` 跨端共享原语**：
+  - 完成桌面端（`apps/desktop`）、原生移动端（`apps/mobile-native`）与共享组件库（`packages/ui`）向 MyGo v1.0 保留式 Signal 与统一材质原语的全面迁移，`vet:mygo` 与 `ui:check` 纳入全量门禁。
+- **后端持久化、执行引擎与传输层稳定性加固**：
+  - 修复 SQLite 只读连接池在查询中途取消时泄漏 statement 导致 WAL 快照冻结的隐性卡死缺陷（附并发取消读取回归测试）；
+  - 修复分布式工具审批并发裁决覆盖竞态，确保多条挂起审批状态准确无误；
+  - 修复 WebSocket 握手在临界 deadline 下丢失 `context.DeadlineExceeded` 语义的问题，确保无头 Chrome 渲染与实时通道超时清理准确收敛；
+  - 深化工作区安全边界、远控通道与沙箱纵深检查，`golangci-lint`（`backend` / `desktop`）实现 0 告警。
+- **桌面端与原生移动端跨端一致性收敛**：
+  - 桌面端 11 语种 7,350 条词条完整对齐，拆分项目详情缓存逻辑至独立模块保持单文件健康度；
+  - 移动端清零裸 `doJSON` 影子调用并接入 `packages/client` + `packages/protocol` 强契约，修复后台协程并发写入非线程安全 Signal 的数据竞态，新增 5s 流式停滞心跳检测、草稿切换保留与真实语义令牌。
+- **全新官方站点（`apps/web`）与全平台发布链路加固**：
+  - 上线 Vite + React 19 + Tailwind CSS v4 打造的全新官方主页、使用文档与插件生态市场（同步自动对接 `v0.1.052` 全平台分发清单与版本校验）。
+
 ## 0.1.051
 
 ### 远控安全通道与同步隐私可观测加固、右侧工作面板放大聚焦与全端视觉统一
+- **全端安全纵深加固与跨端一致性收敛**：
+  - 加固远程设备配对默认角色约束（默认 `remote_device`，桌面互联显式传 `desktop_peer`）、强制使用 `ws-ticket`、Shell AST 与敏感命令分析、工作区外部写与 Patch 应用目录/符号链接隔离（`os.OpenRoot` + SHA-256 校验）、`ModelProxyGrant` 目标 URL 白名单，以及 `local_only` Work 项目的同步与记忆跨云隔离；
+  - 将分布式工具审批裁决收敛至单事务原子 CAS、修复增量同步通道 Cursor/Hub-Sync 调度与幂等性、升级 `packages/ui` 与桌面/移动 MyGo 响应式签名规范（`vet:mygo` 纳入共享 UI 与全字号 >= 11.5pt），并将桌面端全部 11 语种目录对齐及清零移动端裸 `doJSON` 影子接口。
+- **桌面端新增「设备」多机远控页**：Activity Rail 新增「设备」一级入口，左侧侧栏列出已配置的远端 Reeve 电脑与已配对移动设备；右侧整幅工区通过后端双向 WebSocket 代理接入所选电脑的实时桌面流（JPEG），支持鼠标移动/点击/双击/拖拽/右键/滚轮、键盘组合键直输、文本输入与剪贴板推送/拉取。后端新增 `GET /api/compute-nodes/{id}/computer/stream/ws` 双向代理及状态/截图/操作代理，节点 Token 始终留在后端，不暴露给桌面渲染层。
 - **后端同步隐私可观测与远控急停安全通道根治**：
   - 修复增量同步隐私边界计数失真：在坚守 `local_only` 记忆「绝不写入 `sync_journal`」底线的前提下，于拉取计算中精确聚合统计被拦阻上云的 `local_only` 记忆数（零内容与 ID 暴露），确保 `LocalOnlySkipped` 与 `reeve sync now --dry-run` 真实可验收；
   - 根治远控 WebSocket 急停广播竞态：前置事件订阅消除握手盲窗、为急停事件在广播通道满载时建立强制优先投递，并将全部 `WriteJSON`/`WriteBinary` 收口至带急停优先队列的单写者写泵（`computerStreamSender`），急停瞬间立即切断硬件与软件双采集循环；
