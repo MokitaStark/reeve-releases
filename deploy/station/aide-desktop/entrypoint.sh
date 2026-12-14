@@ -51,6 +51,8 @@ EOF
 printf '%s\n' "file:///tmp/aide-welcome.html" > /tmp/aide-active-url.txt
 
 chromium \
+    --remote-debugging-port=9222 \
+    --remote-debugging-address=0.0.0.0 \
     --no-sandbox \
     --disable-dev-shm-usage \
     --no-first-run \

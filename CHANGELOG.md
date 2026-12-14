@@ -1,5 +1,27 @@
 # 更新记录
 
+## 0.1.053
+
+### Reeve CLI 全面补齐、Aide 专属云电脑与跨端稳定性收敛
+- **Reeve CLI 免登录直配模型与终端体验跃升**：
+  - 新增 `reeve model`（`list`/`providers`/`add`/`discover`/`default`/`test`/`remove`）与 `reeve config`（`show`/`set`），直接复用桌面端共享后台加密凭据库与 `~/.config/reeve/models.json` 配置文件并实时联动；
+  - 新增 `reeve mcp` 客户端管理（`list`/`add`/`remove`/`test`/`connect`/`disconnect`/`scan`，保留后端 MCP Server 透传兼容）、`reeve review` 只读分级代码审查与 `reeve completion`（`bash`/`zsh`/`fish`）；
+  - 增强 `reeve run` 无头自动化：新增 `-i/--image` 多模态图片、`-o/--output` 文件落盘、`--output-schema` JSON Schema 校验、`--sandbox-mode` OS 沙箱切换、`--hard-timeout` 硬超时与 `--enforce-budget` 预算熔断，并补齐 `ComputerConfirmation` / 人工接管快速拦截；
+  - 旗舰 TUI 新增桌面敏感确认/接管卡片（`y`/`n`/`x`）、持久化提示词历史与 `Ctrl+R` 反向搜索、`/resume` 交互会话恢复、`/fork`、`/undo`、`/permissions`、`/sandbox`、`/mcp`、`/skills`、`/image`、`/status`、`!cmd` 本地命令、`Ctrl+Q` 排队发送、`Ctrl+G` 外呼 `$EDITOR`、`@` 技能/MCP 引用与 `--inline` 原生终端滚动模式。
+- **Aide 专属云电脑、多端协同与本地化收口**：
+  - 完善 Aide 专属云电脑与本地设备接入能力（`packages/protocol` / `packages/client` 强契约与移动端原生云电脑流/CLI 调度支持）；
+  - 完成桌面端、移动端、插件主题与文档站的多语种本地化补齐与 MyGo v1 跨端稳定性收敛；
+  - 补强 Station 一键部署脚本、官网组件与全链路发布就绪门禁。
+- **Apple Watch 独立客户端与状态投影（apps/watch）**：新增 watchOS 独立应用与表盘小组件，支持与桌面端配对同步未读通知及实时投影桌面伴宠状态与运行中任务。
+- **项目管理、看板批量删除与移动端设备识别增强**：
+  - 项目侧边栏右键新增「删除项目」，支持勾选「同时删除会话记录」（默认保留历史会话迁移至个人空间，绝不删除宿主机磁盘目录），并修复缺失目录项目「已删除」徽章悬停操作图标重叠问题；
+  - 全局看板新增批量删除模式（支持按列或全选跨项目批量删除任务，自动禁用并保护运行中与受托管任务）；
+  - 移动设备列表与详情优先展示真机型号（如 `iPhone 16 Pro`），并基于稳定 `ClientDeviceID` 对配对设备记录去重，避免同一手机重复建项；同时隔离设备/设置页与工作区项目的加载耦合，消除过期项目引发的无关 404 报错。
+- **跨端组件视觉全面升级（`@uiarc` 设计系统复刻）**：
+  - 桌面端与移动端全局通知提示升级为共享 `@uiarc/toast-stack` 悬浮卡片（移除旧版顶部黑灰条与左色条）；
+  - 桌面端对话归档升级为带圆形倒计时环与重复合并计数的 `@uiarc/undo-toast` 悬浮胶囊，支持点击「撤销」或 `⌘Z`/`Ctrl+Z` 快捷恢复；
+  - Aide 电脑系统状态监控（桌面端与移动端）及用量概览全面升级为共享 `@uiarc/usage-meter` 分段计量卡与 `@uiarc/metric-card` KPI 指标卡原语。
+
 ## 0.1.052
 
 ### MyGo 1.0 全端迁移、跨端稳定性与安全纵深加固、新版官网上线

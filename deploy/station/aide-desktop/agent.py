@@ -2,12 +2,15 @@
 """Reeve Per-Aide 专属隔离云电脑桌面画面采集与 X11 操控代理。"""
 
 import base64
+import hashlib
 import hmac
 import json
 import os
 import subprocess
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
 
 DISPLAY = os.environ.get("DISPLAY", ":99")
 WIDTH = int(os.environ.get("DISPLAY_WIDTH", "1280") or "1280")
@@ -17,6 +20,15 @@ PORT = int(os.environ.get("REEVE_DESKTOP_PORT", "18799") or "18799")
 
 CAPTURE_LOCK = threading.Lock()
 INPUT_LOCK = threading.Lock()
+MJPEG_SEM = threading.BoundedSemaphore(2)
+
+
+def _parse_int(raw, default, lo, hi):
+    try:
+        val = int((raw or "").strip())
+    except (ValueError, TypeError, AttributeError):
+        return default
+    return max(lo, min(hi, val))
 
 KEY_MAP = {
     "enter": "Return",
@@ -80,8 +92,23 @@ def map_key(raw):
     return text
 
 
-def capture_frame():
+def _capture_raw(fmt="jpeg", quality=78):
+    target_fmt = (fmt or "png").strip().lower()
+    if target_fmt not in ("png", "jpeg", "jpg"):
+        target_fmt = "png"
+    q = max(30, min(95, int(quality or 78)))
     with CAPTURE_LOCK:
+        if target_fmt in ("jpeg", "jpg"):
+            proc = subprocess.run(
+                ["scrot", "-o", "-q", str(q), "/tmp/frame.jpg"],
+                env=xdo_env(),
+                capture_output=True,
+                text=True,
+                timeout=6,
+            )
+            if proc.returncode == 0:
+                with open("/tmp/frame.jpg", "rb") as f:
+                    return "jpeg", f.read()
         proc = subprocess.run(
             ["scrot", "-o", "/tmp/frame.png"],
             env=xdo_env(),
@@ -92,7 +119,13 @@ def capture_frame():
         if proc.returncode != 0:
             raise RuntimeError(proc.stderr.strip() or f"scrot failed ({proc.returncode})")
         with open("/tmp/frame.png", "rb") as f:
-            raw_png = f.read()
+            return "png", f.read()
+
+
+def capture_frame(fmt="png", quality=78, since_hash=""):
+    actual_fmt, raw_bytes = _capture_raw(fmt=fmt, quality=quality)
+    frame_hash = hashlib.sha1(raw_bytes).hexdigest()[:16]
+    with CAPTURE_LOCK:
         win_proc = run_xdo(["getactivewindow", "getwindowname"], timeout=2)
         active_window = win_proc.stdout.strip() if win_proc.returncode == 0 else "Reeve Aide Desktop"
         if not active_window:
@@ -106,24 +139,37 @@ def capture_frame():
                         active_url = val
             except OSError:
                 pass
-        return {
-            "ok": True,
-            "format": "png",
-            "width": WIDTH,
-            "height": HEIGHT,
-            "imageBase64": base64.b64encode(raw_png).decode("ascii"),
-            "activeWindow": active_window,
-            "activeUrl": active_url,
-        }
+    unchanged = bool(since_hash and since_hash.strip() == frame_hash)
+    return {
+        "ok": True,
+        "format": actual_fmt,
+        "frameHash": frame_hash,
+        "unchanged": unchanged,
+        "width": WIDTH,
+        "height": HEIGHT,
+        "imageBase64": "" if unchanged else base64.b64encode(raw_bytes).decode("ascii"),
+        "activeWindow": active_window,
+        "activeUrl": active_url,
+    }
 
 
 def apply_input(payload):
     kind = (payload.get("kind") or "").strip().lower()
     x = int(payload.get("x") or 0)
     y = int(payload.get("y") or 0)
+    from_x = int(payload.get("fromX") or 0)
+    from_y = int(payload.get("fromY") or 0)
+    to_x = int(payload.get("toX") or 0)
+    to_y = int(payload.get("toY") or 0)
+    button = (payload.get("button") or "left").strip().lower()
+    click_count = max(1, min(3, int(payload.get("clickCount") or 1)))
     text = payload.get("text") or ""
     key = payload.get("key") or ""
+    delta_x = int(payload.get("deltaX") or 0)
     delta_y = int(payload.get("deltaY") or 0)
+
+    btn_map = {"left": "1", "middle": "2", "right": "3"}
+    xdo_btn = btn_map.get(button, "1")
 
     with INPUT_LOCK:
         if kind == "move":
@@ -132,10 +178,19 @@ def apply_input(payload):
                 raise RuntimeError(res.stderr.strip() or "xdotool mousemove failed")
             return f"已移动指针至 ({x}, {y})"
         if kind == "click":
-            res = run_xdo(["mousemove", str(x), str(y), "click", "1"])
+            args = ["mousemove", str(x), str(y), "click"]
+            if click_count > 1:
+                args.extend(["--repeat", str(click_count), "--delay", "50"])
+            args.append(xdo_btn)
+            res = run_xdo(args)
             if res.returncode != 0:
                 raise RuntimeError(res.stderr.strip() or "xdotool click failed")
-            return f"已点击 ({x}, {y})"
+            return f"已点击 ({x}, {y}) [{button} x{click_count}]"
+        if kind == "drag":
+            res = run_xdo(["mousemove", str(from_x), str(from_y), "mousedown", "1", "mousemove", "--sync", str(to_x), str(to_y), "mouseup", "1"])
+            if res.returncode != 0:
+                raise RuntimeError(res.stderr.strip() or "xdotool drag failed")
+            return f"已从 ({from_x}, {from_y}) 拖拽到 ({to_x}, {to_y})"
         if kind == "type":
             if not text:
                 raise ValueError("输入文本不能为空")
@@ -152,8 +207,12 @@ def apply_input(payload):
                 raise RuntimeError(res.stderr.strip() or f"xdotool key {mapped} failed")
             return f"已发送按键 {mapped}"
         if kind == "scroll":
-            btn = "5" if delta_y >= 0 else "4"
-            repeat = max(1, min(8, abs(delta_y) // 100 or 2))
+            if abs(delta_x) > abs(delta_y) and delta_x != 0:
+                btn = "7" if delta_x >= 0 else "6"
+                repeat = max(1, min(8, abs(delta_x) // 100 or 2))
+            else:
+                btn = "5" if delta_y >= 0 else "4"
+                repeat = max(1, min(8, abs(delta_y) // 100 or 2))
             res = run_xdo(["mousemove", str(x), str(y), "click", "--repeat", str(repeat), btn])
             if res.returncode != 0:
                 raise RuntimeError(res.stderr.strip() or "xdotool scroll failed")
@@ -201,18 +260,54 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/health":
+        parsed = urlsplit(self.path)
+        path = parsed.path
+        qs = parse_qs(parsed.query or "")
+        if path == "/health":
             self._send_json(200, {"ok": True, "display": DISPLAY, "width": WIDTH, "height": HEIGHT})
             return
         if not self._authorized():
             self._send_json(401, {"ok": False, "error": "unauthorized"})
             return
-        if self.path == "/frame":
+        if path == "/frame":
             try:
-                self._send_json(200, capture_frame())
+                fmt = (qs.get("format") or ["png"])[0]
+                quality = _parse_int((qs.get("quality") or ["78"])[0], 78, 30, 95)
+                since_hash = (qs.get("sinceHash") or [""])[0]
+                self._send_json(200, capture_frame(fmt=fmt, quality=quality, since_hash=since_hash))
             except Exception as exc:
                 self._send_json(500, {"ok": False, "error": str(exc)})
             return
+        if path == "/stream.mjpeg":
+            if not MJPEG_SEM.acquire(blocking=False):
+                self._send_json(429, {"ok": False, "error": "too many mjpeg streams"})
+                return
+            fps = _parse_int((qs.get("fps") or ["4"])[0], 4, 1, 6)
+            quality = _parse_int((qs.get("quality") or ["72"])[0], 72, 30, 95)
+            interval = 1.0 / float(fps)
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                while True:
+                    _, raw_bytes = _capture_raw(fmt="jpeg", quality=quality)
+                    header = (
+                        b"--frame\r\n"
+                        b"Content-Type: image/jpeg\r\n"
+                        + f"Content-Length: {len(raw_bytes)}\r\n\r\n".encode("ascii")
+                    )
+                    self.wfile.write(header)
+                    self.wfile.write(raw_bytes)
+                    self.wfile.write(b"\r\n")
+                    self.wfile.flush()
+                    time.sleep(interval)
+            except (BrokenPipeError, ConnectionResetError):
+                return
+            except Exception:
+                return
+            finally:
+                MJPEG_SEM.release()
         self._send_json(404, {"ok": False, "error": "not found"})
 
     def do_POST(self):
