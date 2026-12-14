@@ -1,0 +1,23 @@
+services:
+  reeve-push-relay:
+    build:
+      context: ../..
+      dockerfile: deploy/push-relay/Dockerfile
+    container_name: reeve-push-relay
+    restart: unless-stopped
+    env_file:
+      - path: ./push-relay.env
+        required: false
+    environment:
+      PUSH_RELAY_LISTEN: ":8792"
+      APNS_DEFAULT_BUNDLE_ID: ${APNS_DEFAULT_BUNDLE_ID:-dev.reeve.mobile}
+      PUSH_RELAY_ALLOW_WEBHOOK: ${PUSH_RELAY_ALLOW_WEBHOOK:-false}
+    ports:
+      - "${PUSH_RELAY_BIND_HOST:-127.0.0.1}:${PUSH_RELAY_PORT:-8792}:8792"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8792/healthz >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true

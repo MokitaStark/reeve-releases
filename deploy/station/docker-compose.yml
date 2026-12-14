@@ -1,0 +1,78 @@
+# 自建个人云站 Reeve Station 容器编排模板（含 Aide 7×24h 常驻模式、Per-Aide 隔离云电脑与可选 Caddy TLS 反代）
+services:
+  reeve-station:
+    image: ${REEVE_STATION_IMAGE:-ghcr.io/mokitastark/reeve-station:latest}
+    container_name: reeve-station
+    restart: unless-stopped
+    environment:
+      REEVE_HOME: /data
+      REEVE_WORKSPACE: /workspace
+      REEVE_PORT: ${REEVE_PORT:-8791}
+      REEVE_NODE_NAME: ${REEVE_NODE_NAME:-Reeve Station}
+      REEVE_PUBLIC_URL: ${REEVE_PUBLIC_URL:-}
+      REEVE_AIDE_7X24: "1"
+      REEVE_AIDE_COMPUTERS_DIR: /data/aide-computers
+      REEVE_AIDE_COMPUTER_IMAGE: ${REEVE_AIDE_COMPUTER_IMAGE:-ghcr.io/mokitastark/reeve-aide-desktop:latest}
+      REEVE_AIDE_COMPUTER_IDLE_SLEEP_MINUTES: ${REEVE_AIDE_COMPUTER_IDLE_SLEEP_MINUTES:-0}
+      REEVE_CHROME_UID: ${REEVE_CHROME_UID:-1001}
+      REEVE_CHROME_GID: ${REEVE_CHROME_GID:-1001}
+    env_file:
+      - path: ./station.env
+        required: false
+    ports:
+      - "${REEVE_BIND_HOST:-127.0.0.1}:${REEVE_PORT:-8791}:8791"
+    volumes:
+      - ${REEVE_HOME_DIR:-./data}:/data
+      - ${REEVE_WORKSPACE_DIR:-./workspace}:/workspace
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${REEVE_PORT:-8791}/api/health >/dev/null 2>&1 || curl -sf http://127.0.0.1:${REEVE_PORT:-8791}/api/health >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - reeve-net
+
+  # 可选 Per-Aide 虚拟桌面边车镜像池模板：每个 Aide 在 /data/aide-computers/<roleId>/ 下独占工作区、Browser Profile 与 PTY
+  aide-desktop-template:
+    image: ${REEVE_AIDE_COMPUTER_IMAGE:-ghcr.io/mokitastark/reeve-aide-desktop:latest}
+    profiles: ["aide-desktop"]
+    restart: unless-stopped
+    environment:
+      REEVE_AIDE_COMPUTERS_ROOT: /aide-computers
+      REEVE_CHROME_UID: ${REEVE_CHROME_UID:-1001}
+      REEVE_CHROME_GID: ${REEVE_CHROME_GID:-1001}
+    volumes:
+      - ${REEVE_HOME_DIR:-./data}/aide-computers:/aide-computers
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - reeve-net
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: reeve-station-tls
+    profiles: ["tls"]
+    restart: unless-stopped
+    depends_on:
+      reeve-station:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - reeve-net
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  reeve-net:
+    driver: bridge

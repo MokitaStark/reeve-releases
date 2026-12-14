@@ -1,0 +1,29 @@
+app = "reeve-push-relay"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PUSH_RELAY_LISTEN = ":8792"
+  APNS_DEFAULT_BUNDLE_ID = "dev.reeve.mobile"
+  PUSH_RELAY_ALLOW_WEBHOOK = "false"
+
+[http_service]
+  internal_port = 8792
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/healthz"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 256

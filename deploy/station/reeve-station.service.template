@@ -1,0 +1,25 @@
+# Reeve Station 自建个人云站 Systemd 常驻服务模板（支持 Aide 7x24h 无头在线）
+[Unit]
+Description=Reeve Station 个人云站与 Aide 7x24h 常驻守护服务 (${REEVE_NODE_NAME})
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=${REEVE_HOME}
+Environment=REEVE_HOME=${REEVE_HOME}
+Environment=REEVE_WORKSPACE=${REEVE_WORKSPACE}
+Environment=REEVE_PORT=${REEVE_PORT}
+Environment=REEVE_NODE_NAME=${REEVE_NODE_NAME}
+Environment=REEVE_AIDE_7X24=1
+EnvironmentFile=-${REEVE_HOME}/station.env
+ExecStart=${REEVE_BIN} node up --foreground --home ${REEVE_HOME}
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

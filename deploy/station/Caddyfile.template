@@ -1,0 +1,18 @@
+# Reeve Station 官方 TLS 反向代理模板（Caddy 2）
+# 兼容 WebSocket 实时增量订阅、SSE 长连接与远程画面流（禁用缓冲以保证低延迟）。
+
+${REEVE_DOMAIN} {
+    encode gzip zstd
+
+    reverse_proxy reeve-station:${REEVE_PORT} {
+        flush_interval -1
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "no-referrer"
+    }
+}
