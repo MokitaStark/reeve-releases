@@ -1,5 +1,20 @@
 # 更新记录
 
+## 0.1.054
+
+### `@uiarc` 跨端组件升级、硬件加速远控与 QUIC 直连推流
+- **`@uiarc` 组件库跨端复刻与默认生成式 UI 升级**：
+  - 桌面端与原生移动端共享 `packages/ui` 新增 `@uiarc` 风格原语（`accordion`、`breadcrumb`、`button-group`、`callout`、`confirm-morph`、`copy-button`、`notification-center`、`progress`、`skeleton`、`sparkline` 等）；
+  - 默认生成式 UI 风格全面升级为 `uiarc` 并打通桌面端与移动端一致渲染。
+- **原生硬件加速远控与全链路推流升级**：
+  - 彻底移除远控实时画面 JPEG 兜底（仅保留 JPEG 用于设备列表封面截取），全面采用 HEVC/H.264 硬件编解码、原生 length-prefixed NAL 零拷贝直通、10-bit HLG HDR / 4:4:4 色度、4Hz ABR 闭环控码率与 AAC-ELD 系统音频回传；
+  - 新增 STUN 外网反射候选发现与 Relay 下多候选并发竞速直连 QUIC 媒体加速（GOP 感知单向视频流 + 低延迟音频/输入 Datagram），修复 QUIC 长连接生命周期绑定、双候选互顶与控制流断开快速清理。
+- **macOS 宿主原生协同、移动端远控打磨与并发安全加固**：
+  - `reeve-mac-host` 支持虚拟显示器零重建无缝裁切、45 秒断线宽限保活、防窥屏重连待机、Touch ID / 系统密码授权弹框监听与移动端 Face ID + Keychain 一键代填解锁、Dock 原生右键菜单、系统剪贴板双向自动同步（含回声抑制）、连续像素滚轮相位/捏合透传与断连全键鼠防卡键释放；
+  - 移动端新增系统级画中画（`AVSampleBufferDisplayLayer` + `AVPictureInPictureController`）后台 1fps 监看与双向文件传输（`~/Downloads/Reeve` 含路径安全校验与 `nosniff` 保护）；
+  - 桌面端与原生移动端全面完成 MyGo v1.0 保留式 UI 规范治理：桌面端全部 34+ 弹窗统一为外层 `DialogBase` 常驻与 `retainedModalSlot` 局部订阅，升级窗口级引用计数 `bridge*Signal` 持久化信号池并移除可重建区域 `s.Enter` 闪烁（含删除项目勾选框、跨设备交接开关、持续目标编辑、项目设置、沙箱配置、更新确认等）；移动端将 27 处 `ScrollView` 与全部 `TextInputBase` 彻底移出 `ui.Dynamic` 并补齐稳定 `Key`；
+  - 全链路完成多轮 `-race` 竞态与会话接管回调保护加固。
+
 ## 0.1.053
 
 ### Reeve CLI 全面补齐、Aide 专属云电脑与跨端稳定性收敛
