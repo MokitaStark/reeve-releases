@@ -1,5 +1,18 @@
 # 更新记录
 
+## 0.1.057
+
+### 跨平台独立 Computer Use Host、Reeve Live 实时操控与「接管」主题化交互
+- **跨平台独立 Computer Use Host 权限隔离架构**：
+  - macOS 将 SCK/VT 视频流、AX 控件树、键鼠后台注入、交互式区域截屏与操控浮标收口至独立 Helper（`Reeve Computer Use.app`），通过 `responsibility_spawnattrs_setdisclaim` 剥离 TCC 责任链，主应用零辅助功能与录屏权限依赖，并支持精准重置失效 TCC 授权；
+  - Windows 与 Linux 分别升级原生 `reeve-win-host.exe`（Win32 显示器枚举、UIPI 前台管理员窗口检测、Authenticode 签名）与纯 Go `reeve-linux-host`（Wayland `xdg-desktop-portal` + X11），统一三端权限探测与移动端只读安全指引。
+- **Reeve Live 实时桌面操控与画中画浮窗**：
+  - 新增 `Reeve Live` 独立实时舞台与 PiP 浮窗（`livecontrol`），支持本机桌面/后台应用、远端节点与 Aide 云电脑目标切换、实时画面流与边缘微光反馈（`EdgeGlowOverlay`）、语音/文字实时引导（Steer）与双击 `Esc` 精准接管。
+- **全局「急停」交互升级为主题色「接管」**：
+  - 桌面端（对话确认卡、PiP、桌面控制面板、Aide 专属云电脑、菜单栏浮窗、灵动岛、伴宠球、Reeve Live）、原生移动端（远控舞台、设备管理、通知中心）与 CLI TUI 统一将红色「急停」按钮与文案替换为「接管 / 解除接管」，AI 运行态标题对齐为「操控中 / 桌面操控中」，按钮样式跟随当前浅色/深色/自定义主题主按钮色（浅色黑底白字、深色白底黑字、自定义主题跟随强调色）并同步更新 11 语种词典。
+- **输入栏局部刷新与稳定性加固**：
+  - 将模型选择器、执行环境、上下文上限滑轨与俏皮度浮层收口至局部刷新域，修复继承模型解析后 `modelView` 未同步刷新的问题；加固上下文超限检测、远端连接路由切换与移动端设备身份持久化。
+
 ## 0.1.056
 
 ### 桌面端三域刷新隔离、通用初始化加载舞台与侧栏 Skeleton Morph
