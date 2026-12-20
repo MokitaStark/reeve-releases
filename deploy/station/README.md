@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | Linux | 无头 Station，Docker 或 systemd | 支持局域网、Tailscale、HTTPS | `install-station.sh --upgrade`，保留节点令牌、SQLite、工作区和 Per-Aide 目录 | `scripts/test-install-station.sh` |
 | macOS | 桌面 Station / 本地辅助程序 | 支持通过 Station 地址直连，桌面窗口可关闭 | 使用桌面发行包升级，配对档案和 Station 网络身份由应用数据目录保留 | 工程协议测试，实机升级待补 |
-| Windows | 桌面 Station / Windows Host | 支持通过 Station 地址直连，桌面窗口可关闭 | 使用 Windows 发行包升级，配对档案和 Station 网络身份由应用数据目录保留 | 工程协议测试，实机升级待补 |
+| Windows | 桌面 Station / Windows Host | 支持通过 Station 地址直连，桌面窗口可关闭 | 使用 Windows 发行包升级，配对档案和 Station 网络身份由应用数据目录保留 | 实机安装、自启、卸载、重装与身份保留已验证 |
 
 Linux 一键脚本不会在 macOS 或 Windows 上伪装成 systemd/Docker 部署器。macOS 与 Windows 的 Station 由对应桌面发行包承载，手机通过 Station 自身的 HTTP/WebSocket 入口访问。跨平台自动接管只依赖稳定宿主 ID、Station 网络成员和授权令牌，不依赖桌面窗口是否打开。
 
