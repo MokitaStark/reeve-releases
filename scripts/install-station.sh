@@ -5,7 +5,7 @@ set -euo pipefail
 # 适用对象：任意用户自购 Linux VPS / 轻量云主机 / 家庭服务器（Ubuntu / Debian / RHEL / Alpine）。
 # 核心能力：自动检测运行时与 OS 沙箱环境、初始化 0700/0600 凭据与配置、配置 TLS 反向代理并验证 /api/health 就绪。
 
-VERSION_LABEL="v0.1.052"
+VERSION_LABEL="v0.1.057"
 MODE="docker"
 DOMAIN=""
 PORT="8791"
@@ -274,6 +274,21 @@ stop_station_service() {
   fi
 }
 
+wait_for_station_health() {
+  local attempts="${1:-20}"
+  local health_url="http://127.0.0.1:${PORT}/api/health"
+  local ready="0"
+  for _ in $(seq 1 "$attempts"); do
+    if curl -sf "$health_url" >/dev/null 2>&1; then
+      ready="1"
+      break
+    fi
+    sleep 1
+  done
+  [[ "$ready" == "1" ]] || die "Reeve Station 健康检查失败: ${health_url}"
+  log_info "Reeve Station /api/health 已就绪"
+}
+
 wipe_station_directories() {
   [[ -n "$HOME_DIR" && "$HOME_DIR" != "/" && -n "$WORKSPACE_DIR" && "$WORKSPACE_DIR" != "/" ]] || die "安全保护：拒绝擦除根路径"
   rm -rf "$HOME_DIR" "$WORKSPACE_DIR"
@@ -345,6 +360,10 @@ case "$ACTION" in
     ;;
   upgrade)
     [[ -d "$HOME_DIR" ]] || die "未检测到现有云站数据目录: ${HOME_DIR}"
+    TOKEN_FILE="${HOME_DIR}/node.token"
+    [[ -s "$TOKEN_FILE" ]] || die "缺少现有节点令牌: ${TOKEN_FILE}，为避免升级后设备全部失去授权，已停止操作"
+    EXISTING_TOKEN="$(tr -d '[:space:]' < "$TOKEN_FILE")"
+    [[ "$EXISTING_TOKEN" =~ ^rvn_[A-Za-z0-9_-]{16,}$ ]] || die "现有节点令牌格式异常，已停止升级以保护设备授权"
     if [[ "$SKIP_SERVICE" != "1" ]]; then
       if [[ "$MODE" == "docker" ]]; then
         [[ -f "${HOME_DIR}/docker-compose.yml" ]] || die "缺少 ${HOME_DIR}/docker-compose.yml"
@@ -357,7 +376,9 @@ case "$ACTION" in
       else
         systemctl restart reeve-station.service
       fi
+      wait_for_station_health 30
     fi
+    [[ "$(tr -d '[:space:]' < "$TOKEN_FILE")" == "$EXISTING_TOKEN" ]] || die "升级后节点令牌发生变化，已拒绝报告成功"
     log_info "Reeve Station 平滑升级完成（令牌、数据库与 Per-Aide 目录已完整保留）"
     exit 0
     ;;
