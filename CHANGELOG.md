@@ -1,5 +1,13 @@
 # 更新记录
 
+## 0.1.058
+
+### 跨设备 Aide / Work 聚合与 Station 路由修正
+- 新增跨 Station 的 Aide、Work 聚合读取、来源设备标识、离线缓存与切站路由支持。
+- 修复公网反向代理下聚合来源地址被错误生成为 HTTP 的问题，优先使用 `REEVE_PUBLIC_URL`。
+- 完善移动端配对档案恢复、Station 写入回读和跨设备同步验证。
+- 更新 Linux、macOS 与 Windows Station 构建资源和跨平台发布产物。
+
 ## 0.1.057
 
 ### 跨平台独立 Computer Use Host、Reeve Live 实时操控与「接管」主题化交互
