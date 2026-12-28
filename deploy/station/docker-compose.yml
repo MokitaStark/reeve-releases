@@ -7,7 +7,7 @@ services:
     environment:
       REEVE_HOME: /data
       REEVE_WORKSPACE: /workspace
-      REEVE_PORT: ${REEVE_PORT:-8791}
+      REEVE_PORT: ${REEVE_PORT:-23021}
       REEVE_NODE_NAME: ${REEVE_NODE_NAME:-Reeve Station}
       REEVE_PUBLIC_URL: ${REEVE_PUBLIC_URL:-}
       REEVE_AIDE_7X24: "1"
@@ -20,12 +20,12 @@ services:
       - path: ./station.env
         required: false
     ports:
-      - "${REEVE_BIND_HOST:-127.0.0.1}:${REEVE_PORT:-8791}:8791"
+      - "${REEVE_BIND_HOST:-127.0.0.1}:${REEVE_PORT:-23021}:${REEVE_PORT:-23021}"
     volumes:
       - ${REEVE_HOME_DIR:-./data}:/data
       - ${REEVE_WORKSPACE_DIR:-./workspace}:/workspace
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${REEVE_PORT:-8791}/api/health >/dev/null 2>&1 || curl -sf http://127.0.0.1:${REEVE_PORT:-8791}/api/health >/dev/null 2>&1"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:${REEVE_PORT:-23021}/api/health >/dev/null 2>&1 || curl -sf http://127.0.0.1:${REEVE_PORT:-23021}/api/health >/dev/null 2>&1"]
       interval: 15s
       timeout: 5s
       retries: 5

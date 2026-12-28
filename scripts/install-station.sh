@@ -5,10 +5,10 @@ set -euo pipefail
 # 适用对象：任意用户自购 Linux VPS / 轻量云主机 / 家庭服务器（Ubuntu / Debian / RHEL / Alpine）。
 # 核心能力：自动检测运行时与 OS 沙箱环境、初始化 0700/0600 凭据与配置、配置 TLS 反向代理并验证 /api/health 就绪。
 
-VERSION_LABEL="v0.1.057"
+VERSION_LABEL="v0.1.063"
 MODE="docker"
 DOMAIN=""
-PORT="8791"
+PORT="23021"
 HOME_DIR="/var/lib/reeve-station"
 WORKSPACE_DIR="/srv/reeve-workspace"
 NODE_NAME="Reeve Station"
@@ -33,7 +33,7 @@ Reeve Station（个人云站）官方一键部署脚本
 选项:
   --mode <docker|systemd>   部署模式：docker（默认，推荐）或 systemd（宿主机原生服务）
   --domain <域名>           公网访问域名（配置后自动启用 Caddy Let's Encrypt HTTPS）
-  --port <端口>             服务监听端口（默认 8791）
+  --port <端口>             服务监听端口（默认 23021）
   --home <目录>             云站数据与 SQLite 存储目录（默认 /var/lib/reeve-station）
   --workspace <目录>        云端隔离 Git 工作区根目录（默认 /srv/reeve-workspace）
   --name <名称>             云站节点显示名称（默认 "Reeve Station"）
@@ -205,8 +205,10 @@ generate_token() {
     printf 'rvn_%s' "$(openssl rand -hex 24)"
   elif command -v python3 >/dev/null 2>&1; then
     python3 -c 'import secrets; print("rvn_" + secrets.token_hex(24))'
+  elif [[ -r /dev/urandom ]] && command -v od >/dev/null 2>&1; then
+    printf 'rvn_%s' "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
   else
-    printf 'rvn_%s%s' "$(date +%s)" "$$"
+    die "无法生成高熵节点令牌：请安装 openssl 或 python3"
   fi
 }
 
@@ -468,7 +470,11 @@ EOF
 else
   [[ -f "${TEMPLATE_DIR}/reeve-station.service.template" ]] || die "缺少模板文件: ${TEMPLATE_DIR}/reeve-station.service.template"
   if [[ ! -f "${HOME_DIR}/node.json" ]]; then
-    init_args=(node init --home "$HOME_DIR" --name "$NODE_NAME" --listen 0.0.0.0 --port "$PORT" --workspace "$WORKSPACE_DIR")
+    LISTEN_HOST="0.0.0.0"
+    if [[ -n "$DOMAIN" && "$ENABLE_TLS" == "1" ]]; then
+      LISTEN_HOST="127.0.0.1"
+    fi
+    init_args=(node init --home "$HOME_DIR" --name "$NODE_NAME" --listen "$LISTEN_HOST" --port "$PORT" --workspace "$WORKSPACE_DIR")
     if [[ -n "$PUBLIC_URL" ]]; then
       init_args+=(--public-url "$PUBLIC_URL")
     fi

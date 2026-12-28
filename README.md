@@ -11,9 +11,9 @@
 ### 原生多智能体工程工作台与 Production Agent Harness
 
 <p>
-  <a href="https://github.com/MokitaStark/reeve-releases/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.062-2563eb?style=flat-square" alt="Latest Release v0.1.062" /></a>
+  <a href="https://github.com/MokitaStark/reeve-releases/releases/latest"><img src="https://img.shields.io/badge/release-v0.1.063-2563eb?style=flat-square" alt="Latest Release v0.1.063" /></a>
   <a href="https://usereeve.si"><img src="https://img.shields.io/badge/website-usereeve.si-18181b?style=flat-square" alt="Official Website" /></a>
-  <a href="https://github.com/MokitaStark/reeve-plugins"><img src="https://img.shields.io/badge/plugins-86%20built--in-059669?style=flat-square" alt="86 Official Plugins" /></a>
+  <a href="https://github.com/MokitaStark/reeve-plugins"><img src="https://img.shields.io/badge/plugins-88%20built--in-059669?style=flat-square" alt="88 Official Plugins" /></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-52525b?style=flat-square" alt="Cross-platform" />
   <img src="https://img.shields.io/badge/languages-11%20locales-7c3aed?style=flat-square" alt="11 Languages" />
   <a href="update.pub"><img src="https://img.shields.io/badge/signature-Ed25519%20Verified-0d9488?style=flat-square" alt="Ed25519 Verified" /></a>
@@ -41,13 +41,13 @@
 
 ---
 
-**Reeve** 不是简单的多模型聊天套壳，而是内置在 **Go / MyGo 原生桌面（零 Electron）** 中的**生产级 Multi-Agent Harness 与个人工作台**。它在同一工作区内将**云端模型 API 与本机 Agent CLI 同权混编**，把**多智能体并发与 Git Worktree 沙箱**、**OS 级内核隔离**、**全屏 Design Studio**、**跨项目双向闭环看板**、**Aide 个人知识空间**、**LoopForge 2D 自动化画布**以及 **86 款官方原生插件**融为一体——让每一个 Agent 的行动都有边界、可观测、可验证、可回滚。
+**Reeve** 不是简单的多模型聊天套壳，而是内置在 **Go / MyGo 原生桌面（零 Electron）** 中的**生产级 Multi-Agent Harness 与个人工作台**。它在同一工作区内将**云端模型 API 与本机 Agent CLI 同权混编**，把**多智能体并发与 Git Worktree 沙箱**、**OS 级内核隔离**、**设计契约与 WCAG 2.1 审计**、**跨项目双向闭环看板**、**Aide 个人知识空间**、**LoopForge 2D 自动化画布**以及 **88 款官方原生插件**融为一体——让每一个 Agent 的行动都有边界、可观测、可验证、可回滚。
 
-安装包已完整内置原生 Go 后台守护引擎与本地 SQLite 数据库，**零外部运行时依赖，安装后双击即用**。
+安装包已完整内置原生 Go 后台守护引擎与本地 SQLite 数据库（`SchemaVersion = 7`），**零外部运行时依赖，安装后双击即用**。
 
 | 原生性能与架构 | OS 级纵深隔离 | 模型与 CLI 无锁定 | 生态与全球化 |
 | --- | --- | --- | --- |
-| Go / MyGo 原生界面（零 Electron）<br>稳态帧构建 `< 1ms`，内嵌 SQLite | macOS Seatbelt / Linux `bwrap` + Landlock / Windows 三档沙箱 + Worker 插件强隔离 | 11 款内置模型提供商 + 自定义网关<br>20 款官方品牌图标本机 CLI（ACP / PTY） | **86 款**官方内置插件与主题（7 大原生插槽）<br>**11 国语言**无重启即时热切换 |
+| Go / MyGo 原生界面（零 Electron）<br>稳态帧构建 `< 1ms`，内嵌 SQLite | macOS Seatbelt / Linux `bwrap` + Landlock / Windows Job Object 进程隔离（默认 fail-closed） | 11 款内置模型提供商 + 自定义网关<br>20 款官方品牌图标本机 CLI（ACP / PTY） | **88 款**官方内置插件与主题（5 类扩展 / 7 大原生插槽）<br>**11 国语言**无重启即时热切换 |
 
 > **关于本仓库**：[`MokitaStark/reeve-releases`](https://github.com/MokitaStark/reeve-releases) 是 Reeve 的**官方公开发布与开发者门户**，提供全平台 Ed25519 签名安装包、一键环境检测安装脚本、验签公钥 [`update.pub`](update.pub)、官方插件编写 AI Skills、完整开发手册与 5 套可运行脚手架模板。
 
@@ -75,7 +75,7 @@
 
 Reeve 提供跨平台**宿主机环境诊断与一键验签安装脚本**：自动识别操作系统与芯片架构、检测本机可选工具链（Git / Ripgrep / Node / Bun / Chrome / 外部编码 CLI）、使用内置 Ed25519 公钥校验发布清单签名，并安装最新版 Reeve 桌面客户端。
 
-- **当前最新版本**：**`v0.1.062`**（[查看完整更新日志](CHANGELOG.md) · [GitHub Releases](https://github.com/MokitaStark/reeve-releases/releases/latest) · [Gitee 国内镜像 Releases](https://gitee.com/mokitaCheng/reeve-releases/releases)）
+- **当前最新版本**：**`v0.1.063`**（[查看完整更新日志](CHANGELOG.md) · [GitHub Releases](https://github.com/MokitaStark/reeve-releases/releases/latest) · [Gitee 国内镜像 Releases](https://gitee.com/mokitaCheng/reeve-releases/releases)）
 
 ### 方式一：命令行一键检测并验签安装（推荐）
 
@@ -121,14 +121,14 @@ $env:REEVE_SOURCE="gitee"; irm https://gitee.com/mokitaCheng/reeve-releases/raw/
 $env:REEVE_INSTALL_DEPS="1"; irm https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.ps1 | iex
 ```
 
-### 方式二：直接下载官方签名安装包（`v0.1.062`）
+### 方式二：直接下载官方签名安装包（`v0.1.063`）
 
-| 平台与架构 | 官方安装包直链（`v0.1.062`） | 安装说明 |
+| 平台与架构 | 官方安装包直链（`v0.1.063`） | 安装说明 |
 | --- | --- | --- |
-| **macOS**（Apple Silicon `arm64`，macOS 13+） | [**`reeve-0.1.062-arm64.dmg`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.062/reeve-0.1.062-arm64.dmg) | 打开 `.dmg` 将 `Reeve.app` 拖入「应用程序」即可运行 |
-| **Windows**（64 位 `x64`） | [**`reeve-setup-0.1.062-amd64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.062/reeve-setup-0.1.062-amd64.exe) | 双击运行安装向导，自动创建桌面与开始菜单快捷方式 |
-| **Windows**（骁龙 / Surface `ARM64`） | [**`reeve-setup-0.1.062-arm64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.062/reeve-setup-0.1.062-arm64.exe) | 原生 ARM64 安装程序，双击安装即用 |
-| **Linux**（64 位 `x86_64`） | [**`reeve-0.1.062-linux-amd64.tar.gz`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.062/reeve-0.1.062-linux-amd64.tar.gz) | 配合上方 `install.sh` 自动安装至 `~/.local/reeve.app` 并注册桌面菜单 |
+| **macOS**（Apple Silicon `arm64`，macOS 13+） | [**`reeve-0.1.063-arm64.dmg`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.063/reeve-0.1.063-arm64.dmg) | 打开 `.dmg` 将 `Reeve.app` 拖入「应用程序」即可运行 |
+| **Windows**（64 位 `x64`） | [**`reeve-setup-0.1.063-amd64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.063/reeve-setup-0.1.063-amd64.exe) | 双击运行安装向导，自动创建桌面与开始菜单快捷方式 |
+| **Windows**（骁龙 / Surface `ARM64`） | [**`reeve-setup-0.1.063-arm64.exe`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.063/reeve-setup-0.1.063-arm64.exe) | 原生 ARM64 安装程序，双击安装即用 |
+| **Linux**（64 位 `x86_64`） | [**`reeve-0.1.063-linux-amd64.tar.gz`**](https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v0.1.063/reeve-0.1.063-linux-amd64.tar.gz) | 配合上方 `install.sh` 自动安装至 `~/.local/reeve.app` 并注册桌面菜单 |
 
 ---
 
@@ -183,13 +183,12 @@ magpie agents
 
 ---
 
-### 2. 全屏 Design Studio：无限画布与实时代码预览
+### 2. 设计契约审计与浏览器审查（Design Studio 重画布已归档）
 
-顶部一键在 **`Work / Aide / Design`** 三空间自由切换：
+原独立全屏 Design Studio 重画布界面已按 D1 决策归档下线，当前工作台保留轻量工程级设计护栏：
 
-- **项目级 Design DNA**：将色彩、字号、圆角与设计原则固化至 `.reeve/DESIGN.md` 与 `.reeve/design-tokens.json`，持续防止界面风格漂移。
-- **100% 无限点阵画布与代码流实时渲染**：同时探索桌面端与移动端多套方案，流式识别并实时渲染 **React / Vue / SVG / HTML** 界面预览，可视化追踪 AI 操控轨迹与增量 Diff 提示。
-- **多选画板对比、融合与回交工程**：支持多选画板一键卷帘对比、融合、横向对齐、自动 UI 体检与离线代码直出高清 PNG，选定方案后可携带完整上下文一键转交 **Work** 空间落地代码。
+- **项目级 Design DNA**：将色彩、字号、圆角与设计原则固化至 `.reeve/DESIGN.md` 与 `.reeve/design-tokens.json`，通过 `GET/PUT /api/projects/{projectId}/design/dna` 读写。
+- **WCAG 2.1 设计系统审计**：通过 `GET/POST /api/projects/{projectId}/design/audit` 与浏览器审查工具检查字号可读性、对比度及多端视口预览一致性，防止界面风格漂移。
 
 <div align="center">
 <picture>
@@ -254,7 +253,7 @@ magpie agents
 
 ## 插件生态 v2、官方 CLI、AI Skills 与社区投稿
 
-Reeve 拥有安全隔离、零 WebView 的原生声明式插件生态，**内置 86 款官方插件与主题**（80 款官方工具套件含 Aide 个人连接器 + 6 套双模式渐变主题，含 22 款统一 OAuth/CLI 授权、6 款声明式配置表单与 10 款双语预览画廊，完整源码见 [`MokitaStark/reeve-plugins`](https://github.com/MokitaStark/reeve-plugins)），支持 Worker 插件 OS 级沙箱强制隔离、第三方 **`npm:` 包安装与构建审批**、权限风险预审批、`SHA-256` 完整性校验与原子回滚。
+Reeve 拥有安全隔离、零 WebView 的原生声明式插件生态，**内置 88 款官方插件与扩展**（`79` 款 `worker` 工具套件含 Aide 个人连接器、`1` 款 `config` 配置插件、`6` 套 `theme` 双模式渐变主题、`2` 套 `genui-style` 生成式 UI 风格插件，另有声明式 `aide-avatar` 扩展协议，当前内置 `0` 款；完整源码见 [`MokitaStark/reeve-plugins`](https://github.com/MokitaStark/reeve-plugins)），支持 Worker 插件 OS 级沙箱强制隔离、第三方 **`npm:` 包安装与构建审批**、权限风险预审批、`SHA-256` 完整性校验与原子回滚。
 
 ### 1. 一键安装官方插件编写 AI Skills（推荐）
 
@@ -273,8 +272,9 @@ npx skills add MokitaStark/reeve-releases --skill reeve-theme-dev
 
 | 官方技能名称 | 适用场景与核心能力 | 技能文档直达 |
 | --- | --- | --- |
-| **`reeve-plugin-dev`** | 编写 `worker` 工具插件、`config` 配置插件、**7 大原生界面插槽（Plugin Slots）**、统一 `manifest.auth` / `configSchema` / `dependencies`、双语 `locale/`、`previews/`、`@reeve/plugin-test` 单测与 `registry.json` | [SKILL.md](skills/reeve-plugin-dev/SKILL.md) · [插槽 UI 字典](skills/reeve-plugin-dev/references/plugin-slots-ui.md) · [市场与安全规范](skills/reeve-plugin-dev/references/marketplace-and-security.md) |
-| **`reeve-theme-dev`** | 设计并校验 `kind: "theme"` 液态玻璃渐变主题插件，以及 `kind: "genui-style"` 对话生成式 UI 视觉风格插件 | [SKILL.md](skills/reeve-theme-dev/SKILL.md) · [GenUI 风格规范](skills/reeve-theme-dev/references/genui-style-plugins.md) |
+| **`reeve-plugin-dev`** | 编写 `worker` 工具插件、`config` 配置插件、**7 大原生界面插槽（Plugin Slots）**、统一 `manifest.auth` / `configSchema` / `dependencies`、双语 `locale/`、`previews/`、`reeve plugin verify` 校验、`plugins/_shared/http.mjs` 与 `registry.json` | [SKILL.md](skills/reeve-plugin-dev/SKILL.md) · [插槽 UI 字典](skills/reeve-plugin-dev/references/plugin-slots-ui.md) · [市场与安全规范](skills/reeve-plugin-dev/references/marketplace-and-security.md) |
+| **`reeve-theme-dev`** | 设计并校验 `kind: "theme"` 液态玻璃渐变主题插件（20 令牌），以及 `kind: "genui-style"` 对话生成式 UI 视觉风格插件 | [SKILL.md](skills/reeve-theme-dev/SKILL.md) · [GenUI 风格规范](skills/reeve-theme-dev/references/genui-style-plugins.md) |
+| **`reeve-aide-avatar-dev`** | 设计并校验 `kind: "aide-avatar"` 纯声明式 Aide Bot 半身像形象扩展插件（双姿态 8 态与 3 种单 Bot 固定画风） | [SKILL.md](skills/reeve-aide-avatar-dev/SKILL.md) |
 
 ### 2. 零代码方式：在 Reeve「创造模式（`/create`）」中对话写插件
 
@@ -297,7 +297,7 @@ reeve plugin reload my-plugin                     # 重同步开发态源码并�
 | --- | --- | --- | --- |
 | **工具与动态插槽插件** | `"worker"` | `reeve.plugin.json` + 零依赖 `index.mjs`（兼容 Bun / Node >= 20），通过 `stdin/stdout` JSON-Line 导出 `tools` 与动态 `slots` | [quick-starter](examples/plugins/quick-starter/README.md) · [slot-starter](examples/plugins/slot-starter/README.md) · [config-starter](examples/plugins/config-starter/README.md) |
 | **静态配置与插槽插件** | `"config"` | 仅需 `reeve.plugin.json`（`tools: []`，零子进程开销），适合分发内置 `skills`、静态快捷按钮条或 SVG 装饰卡片 | 见 [开发指南 §五](docs/plugin-development.md#五原生声明式插件槽plugin-slots--7-大挂载位) |
-| **液态玻璃渐变主题** | `"theme"` | 纯声明式 JSON 定义 `themes[].light / dark` 共 19 个色彩与渐变光晕令牌，在「设置 → 外观」热切换 | [theme-starter](examples/plugins/theme-starter/README.md) |
+| **液态玻璃渐变主题** | `"theme"` | 纯声明式 JSON 定义 `themes[].light / dark` 共 20 个色彩与渐变光晕令牌，在「设置 → 外观」热切换 | [theme-starter](examples/plugins/theme-starter/README.md) |
 | **生成式 UI 视觉风格** | `"genui-style"` | 纯声明式 JSON 定义 `render_ui` 圆角、密度、图表曲线与双模式 8 色色板，跨桌面与移动端同步生效 | [genui-style-starter](examples/plugins/genui-style-starter/README.md) |
 
 > **7 大原生插槽挂载位**：`conversation.composer.dock` · `conversation.header.utilities` · `main` · `sidebar.nav` · `right_panel` · `conversation.starter` · `conversation.message.footer`（22 种 `PluginUINode` 原生组件 + 安全清洗 `.svg` + 6 种交互 Action）。
@@ -305,9 +305,9 @@ reeve plugin reload my-plugin                     # 重同步开发态源码并�
 #### 插件开发四条黄金守则
 
 1. **严禁污染 `stdout`，善用 `ctx.effect` 自动回收**：Worker 通过 `stdin/stdout` 单行 JSON-Line 通信，禁止调用 `console.log`（诊断写入 `console.error` 进入脱敏日志环）；使用 `ctx.effect` / `ctx.onDispose` 注册资源，停用或重载时按 LIFO 逆序自动清理。
-2. **官方内置零 `node_modules`，第三方支持独立仓库分发**：86 款官方插件保持零依赖离线极速（20 MB 上限）；社区与团队插件支持通过外部 GitHub 仓库或私有 `registry.json` 分发，安装前经权限风险分级弹窗审批与 `SHA-256` 校验，Worker 运行时受 OS 级沙箱约束。
+2. **官方内置零 `node_modules`，第三方支持独立仓库分发**：88 款官方插件保持零依赖离线极速（20 MB 上限）；社区与团队插件支持通过外部 GitHub 仓库或私有 `registry.json` 分发，安装前经权限风险分级弹窗审批与 `SHA-256` 校验，Worker 运行时受 OS 级沙箱约束。
 3. **声明式权限、授权、配置与依赖契约**：纯查询工具如实标注 `"readOnly": true`；接入云服务优先声明 `manifest.auth`（统一 OAuth 2.0 PKCE / CLI 会话 / 凭据保险箱）；通过 `configSchema` 自动生成原生配置表单，通过 `manifest.dependencies` 声明跨插件 SemVer 依赖。
-4. **路径防穿越、凭据脱敏与静态媒体安全**：文件 I/O 严格限定在 `context.project.rootPath` 且防符号链接逃逸；外部鉴权请求设置 `redirect: 'error'`；双语 `locale/*.json`、`docs/DETAIL.md` 与 `previews/` 均为零执行静态加载。
+4. **路径防穿越、凭据脱敏与静态媒体安全**：文件 I/O 严格限定在 `context.project.rootPath` 且防符号链接逃逸；外部鉴权请求设置 `redirect: 'error'`；双语 `locale/*.json`、插件包内说明文件（如 `DETAIL.md`）与 `previews/` 均为零执行静态加载。
 
 ### 4. 社区投稿：无需迁移源码，仅提交外部仓库 JSON 即可上架与上墙
 
@@ -351,7 +351,7 @@ reeve plugin reload my-plugin                     # 重同步开发态源码并�
 
 ## Ed25519 数字签名校验与免限流更新
 
-- **Ed25519 离线签名防篡改**：每次发布的平台更新清单（`update-<target>.json`）、全量安装包与校验和文件（`SHA256SUMS` / `SHA256SUMS.sig`）均经离线私钥签名，公开验证公钥固定于本仓库根目录的 [`update.pub`](update.pub)。
+- **Ed25519 离线签名防篡改**：每次发布的平台更新清单（`update-<target>.json`）、全量安装包与校验和文件（`SHA256SUMS` / `SHA256SUMS.sig`）均经离线私钥签名，公开验证公钥固定于公开仓库根目录的 [`update.pub`](update.pub)（主仓库源位于 `distribution/update.pub`）。
 - **免限流应用内自动更新**：桌面端内置自研更新管理器（「设置 → 应用更新」及侧栏底栏更新卡），直连静态签名资产规避 GitHub API 速率限制，支持稳定版与 Beta 通道平滑升级，并在每次升级替换前自动热备份本地 SQLite 数据库。
 
 ---
@@ -361,6 +361,6 @@ reeve plugin reload my-plugin                     # 重同步开发态源码并�
 | 仓库 | 定位与内容 |
 | --- | --- |
 | [`MokitaStark/reeve-releases`](https://github.com/MokitaStark/reeve-releases) | 官方跨平台签名安装包发布中心、一键安装脚本、验签公钥、插件开发手册、AI Skills 与 5 套脚手架模板 |
-| [`MokitaStark/reeve-plugins`](https://github.com/MokitaStark/reeve-plugins) | 86 款官方内置插件与主题源码、`registry.json` 官方市场索引与社区外部仓库投稿入口 |
+| [`MokitaStark/reeve-plugins`](https://github.com/MokitaStark/reeve-plugins) | 88 款官方内置插件与主题源码、`registry.json` 官方市场索引与社区外部仓库投稿入口 |
 | [`@magpie-community/agent-reeve`](https://github.com/magpie-community/plugins/tree/main/packages/reeve) | Magpie 官方社区 Agent 插件，实现模型路由自动同步与一键回退 |
 | [`MokitaStark/reeve-site`](https://github.com/MokitaStark/reeve-site) | Reeve 官方网站（[`https://usereeve.si`](https://usereeve.si)）11 国语言静态站源码 |

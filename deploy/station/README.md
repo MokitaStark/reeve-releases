@@ -55,8 +55,8 @@ powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\Reeve\reeve
   - **Docker 模式（默认推荐）**：需安装 Docker Engine + Docker Compose v2；官方镜像内置 `bubblewrap`、Git、Node.js、Python 3、ripgrep 与可选 Chromium。
   - **Systemd 模式（`--mode systemd`）**：需 Systemd 支持（服务模板内置 `LimitNOFILE=65535`）；建议宿主机安装 `bubblewrap` 启用强 OS 级沙箱，未安装时会以降级沙箱提示运行。
 - **网络与端口**：
-  - **公网域名 HTTPS（默认 Caddy 反代）**：需公网 IP 与已解析域名，安全组放行 **`80/TCP` 与 `443/TCP`**（`8791` 默认仅绑定 `127.0.0.1`）。
-  - **私网 / Tailscale（`--no-tls`）**：无需公网 IP 与域名，仅需客户端能访问 **`8791/TCP`**。
+  - **公网域名 HTTPS（默认 Caddy 反代）**：需公网 IP 与已解析域名，安全组放行 **`80/TCP` 与 `443/TCP`**（`23021` 默认仅绑定 `127.0.0.1`）。
+  - **私网 / Tailscale（`--no-tls`）**：无需公网 IP 与域名，仅需客户端能访问 **`23021/TCP`**。
   - **出网访问**：需能稳定连接你配置的模型 API、Git 仓库与容器镜像源。
 
 ## 快速一键部署
@@ -70,7 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/MokitaStark/reeve-releases/main/scr
 bash scripts/install-station.sh --dry-run --domain station.example.com --name "我的个人云站"
 
 # 3. 内网 / Tailscale 私网模式（免公网域名 HTTPS）
-bash scripts/install-station.sh --mode docker --no-tls --port 8791
+bash scripts/install-station.sh --mode docker --no-tls --port 23021
 # 4. 启用 Per-Aide 专属隔离云电脑池（同台云站多 Aide 零串扰）
 bash scripts/install-station.sh --dry-run --domain station.example.com --enable-aide-computers
 
@@ -95,7 +95,7 @@ Reeve Station 可在不启动桌面窗口的情况下直接服务手机。手机
 
    ```bash
    reeve station pair-mobile --home /path/to/reeve-home \
-     --url http://192.168.1.30:8791 --url http://100.88.1.30:8791
+     --url http://192.168.1.30:23021 --url http://100.88.1.30:23021
    ```
 
    命令启用移动访问，输出一次性 6 位配对码和二维码。命令拒绝回环地址与非私网明文 HTTP 地址；容器内不会把容器网桥地址写进二维码，请显式传入宿主机局域网 / Tailscale 地址或 `--public-url` 初始化配置。

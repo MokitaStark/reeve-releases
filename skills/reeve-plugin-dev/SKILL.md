@@ -17,6 +17,7 @@ description: 开发、调试、校验并发布 Reeve 桌面工作台插件（ree
 | **动态工具 / 交互插槽插件** | `"worker"` | 提供 Agent 可调用工具（API/DB/CLI 封装），或需要动态渲染状态、响应表单交互的插件槽 | 是（通过 `stdin/stdout` 单行 JSON 与 Go 宿主通信） |
 | **外观配色主题插件** | `"theme"` | 定制工作台浅色/深色毛玻璃色板、渐变背景与氛围光晕 | 否（独立主题清单，见 `reeve-theme-dev`） |
 | **生成式 UI 风格插件** | `"genui-style"` | 定制对话内 `render_ui` 交互卡片、图表色板、圆角与排版密度（跨桌面/移动端生效） | 否（见 `reeve-theme-dev/references/genui-style-plugins.md`） |
+| **Aide Bot 形象扩展插件** | `"aide-avatar"` | 定制纯声明式 Aide Bot 半身像矢量角色骨架，自动接入 8 态动画与 3 种单 Bot 固定画风 | 否（见 `reeve-aide-avatar-dev`） |
 
 > **如果在 Reeve 应用内的「创造模式（`/create`）」下执行**：
 > 1. 先调用 `list_plugins` 与 `inspect_plugin_slots` 获取当前已装插件与最新 7 大插槽契约；
@@ -43,7 +44,7 @@ description: 开发、调试、校验并发布 Reeve 桌面工作台插件（ree
 4. **严格边界与凭据脱敏**：
    - 文件读写必须基于 `context.project.rootPath` 做 `path.resolve` 并拦截 `..` 路径穿越；
    - 禁止将明文 Token/密码写入 `.reeve/*.json`，引导用户使用环境变量；返回结果主动遮蔽 `Authorization`、`token`、`secret`、`password`、`Set-Cookie`；
-   - 发起外部带鉴权 HTTP 请求时统一设置 `redirect: 'error'`，防止跨源重定向泄露凭据；
+   - 发起外部带鉴权 HTTP 请求时统一设置 `redirect: 'error'`，防止跨源重定向泄露凭据；官方网络型 Worker 统一复用 `plugins/_shared/http.mjs`（SSRF 校验、DNS 解析校验与有界响应读取）；
    - 执行系统命令必须使用参数数组形式（`execFile` / `spawn`），严禁拼接 Shell 字符串。
 
 ---
@@ -52,6 +53,8 @@ description: 开发、调试、校验并发布 Reeve 桌面工作台插件（ree
 
 | 字段 | 必填 | 校验规则 |
 | --- | --- | --- |
+| `manifestVersion` | 可选 | 清单版本，填 `1` 或省略（当前仅支持 `1`） |
+| `contractVersion` | 可选 | 插件契约版本，填 `1` 或省略（`1..HostPluginContractVersion`） |
 | `id` | 是 | `^[a-z0-9][a-z0-9-]{0,79}$`（小写字母或数字开头，仅限小写字母、数字、连字符） |
 | `name` | 是 | 显示名称，1～120 字符 |
 | `version` | 是 | 标准 SemVer：`^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$`（如 `"1.0.0"`） |
@@ -59,6 +62,11 @@ description: 开发、调试、校验并发布 Reeve 桌面工作台插件（ree
 | `kind` | 是 | `"worker"` 或 `"config"` |
 | `entry` | `worker` 必填 | 包内相对入口路径（推荐 `"index.mjs"`；也支持 `.js` / `.ts` / `.py` / 可执行文件） |
 | `icon` | 可选 | 包内 `.svg` 相对路径（如 `"icon.svg"`）或内置图标名（如 `"spark"`、`"plugin"`） |
+| `locales` | 可选 | 多语言展示元数据映射（最多 8 种 BCP-47 标签：`{ title, description, detail }`） |
+| `previews` | 可选 | 静态预览图相对路径数组（最多 4 张 `.svg`/`.png`/`.jpg`/`.jpeg`/`.webp`） |
+| `dependencies` | 可选 | 跨插件依赖数组（`[{ pluginId, versionRange?, optional? }]`，最多 16 项） |
+| `auth` | 可选 | 统一账号授权与凭据托管声明（支持 `cli_session` / `oauth2` / `token`） |
+| `configSchema` | 可选 | 非敏感运行配置表单结构（`string` / `number` / `boolean` / `select`） |
 | `tools` | 是 | 数组（0～100 项；`config` 模式必须为 `[]`）。每项必含 `name`、`description`、`inputSchema` |
 | `tools[].name` | 是 | `^[a-z][a-z0-9_]{0,59}$`（小写字母开头，小写字母、数字、下划线） |
 | `tools[].inputSchema` | 是 | 标准 JSON Schema（顶层 `"type": "object"`，推荐设 `"additionalProperties": false`），宿主会递归强校验入参 |
@@ -66,7 +74,11 @@ description: 开发、调试、校验并发布 Reeve 桌面工作台插件（ree
 | `tools[].timeoutMs` | 可选 | 单次调用超时毫秒数（默认 `30000`，最高 `600000` 即 10 分钟） |
 | `slots` | 可选 | 原生声明式界面插槽数组（最多 20 个），详见 `references/plugin-slots-ui.md` |
 | `skills` | 可选 | 随插件注入的技能数组：`[{ "name", "description", "content" }]` |
+| `mcpServers` | 可选 | 随插件声明的托管 MCP 服务器数组（`stdio` / `http` / `sse`；须经高危审批并受最小沙箱约束） |
 | `permissions` | 可选 | 权限声明标签（如 `["fs:project-read", "fs:project-write", "network:http"]`） |
+| `engines` | 可选 | 宿主版本兼容性对象，如 `{ "reeve": ">=0.1.020" }` |
+| `releaseNotes` | 可选 | 当前版本变更说明 |
+| `chatMentionable` | 可选 | 布尔值，控制是否允许在对话 `@` 菜单中引用该插件 |
 
 > 注册后的 Agent 工具全名为 `plugin_<id将连字符转为下划线>__<tool_name>`（例如插件 `git-forge` 的 `list_prs` 注册为 `plugin_git_forge__list_prs`）。
 
@@ -147,9 +159,11 @@ Reeve 采用零 WebView 的原生 Liquid Glass 声明式 UI 树（`PluginUINode`
 编写插件后，始终创建配套测试并执行验证：
 
 1. **校验清单与导出对齐**：断言 `reeve.plugin.json` 的 `tools[].name` 在 `Object.keys(tools)` 中全部存在，且 `slots` 渲染返回合法节点树。
-2. **运行测试与双运行时验证**：
+2. **运行权威校验与双运行时验证**（原 `@reeve/plugin-test` 已移除，统一收口至 Go 同源 `reeve plugin verify` 与仓库脚本 `scripts/verify-plugins.mjs`；网络型 Worker 复用 `plugins/_shared/http.mjs`）：
    ```bash
+   reeve plugin verify ./<plugin-dir> --json
    bun test ./<plugin-dir>
+   node scripts/verify-plugins.mjs
    node -e 'import("./<plugin-dir>/index.mjs").then(m => console.error("Loaded tools:", Object.keys(m.tools || {})))'
    ```
 3. **安装与启用**：

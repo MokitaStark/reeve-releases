@@ -38,6 +38,10 @@ usage() {
 	cat <<EOF
 用法: sh install.sh [选项]
 
+说明:
+  本脚本仅安装 Reeve 桌面客户端。纯 CLI 安装（含 Linux arm64 / 无头服务器）
+  请使用独立脚本 install-cli.sh；个人云站部署请使用 scripts/install-station.sh。
+
 选项:
   --source <SRC>   指定下载源（auto、github 或 gitee，默认 github；auto 优先 GitHub 失败回退 Gitee）
   --install-deps   自动调用系统包管理器 (brew/apt/dnf/pacman) 安装缺失的推荐环境依赖
@@ -149,7 +153,7 @@ detect_platform() {
 		OS="linux"
 		case "$arch_name" in
 		x86_64 | amd64) ARCH="amd64" ;;
-		aarch64 | arm64) ARCH="arm64" ;;
+		aarch64 | arm64) fail "当前 Linux 桌面预编译发行包仅构建 x86_64 (amd64)；Linux arm64 请使用独立 CLI 安装脚本 install-cli.sh（或源码构建）" ;;
 		*) fail "不支持的 Linux 架构: $arch_name" ;;
 		esac
 		;;
@@ -899,11 +903,8 @@ try_resolve_manifest_from_source() {
 	validate_version_string "$VERSION"
 	expected_archive_url="${GITHUB_BASE%/}/${RELEASE_REPO}/releases/download/desktop-v${VERSION}/${SLUG}-${VERSION}-${TARGET}.tar.gz"
 	trusted_github_url="https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v${VERSION}/${SLUG}-${VERSION}-${TARGET}.tar.gz"
-	legacy_archive_url="${GITHUB_BASE%/}/chengyunyi/reeve-releases/releases/download/desktop-v${VERSION}/${SLUG}-${VERSION}-${TARGET}.tar.gz"
 	if [ "$ARCHIVE_URL" != "$expected_archive_url" ] && [ "$ARCHIVE_URL" != "$trusted_github_url" ]; then
-		if [ "$RELEASE_REPO" != "MokitaStark/reeve-releases" ] || [ "$ARCHIVE_URL" != "$legacy_archive_url" ]; then
-			fail "更新清单中的安装包地址异常: ${ARCHIVE_URL}（期望 ${expected_archive_url}）"
-		fi
+		fail "更新清单中的安装包地址异常: ${ARCHIVE_URL}（期望 ${expected_archive_url}）"
 	fi
 	if [ "$active_source" = "gitee" ]; then
 		ARCHIVE_URL="$expected_archive_url"

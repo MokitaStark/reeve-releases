@@ -8,12 +8,17 @@ Reeve 支持在对话流中通过 `render_ui` 原生渲染交互式生成式 UI 
 
 | 字段 | 必填 | 校验规则 |
 | --- | --- | --- |
+| `manifestVersion` | 可选 | 清单版本，填 `1` 或省略（当前仅支持 `1`） |
+| `contractVersion` | 可选 | 插件契约版本，填 `1` 或省略（`1..HostPluginContractVersion`） |
 | `id` | 是 | `^[a-z0-9][a-z0-9-]{0,63}$`（推荐以 `-genui-style` 结尾） |
 | `name` | 是 | 插件包显示名称，1～120 字符 |
 | `version` | 是 | 标准 SemVer 版本号，如 `"1.0.0"` |
 | `kind` | 是 | 固定为 `"genui-style"` |
 | `description` | 可选 | 风格设计说明（不超过 4000 字符） |
 | `author` | 可选 | 作者或团队名称（不超过 200 字符） |
+| `icon` | 可选 | 包内 `.svg` 或位图相对路径，或内置图标名 |
+| `engines` | 可选 | 宿主版本兼容性对象，如 `{ "reeve": ">=0.1.020" }` |
+| `releaseNotes` | 可选 | 版本更新说明 |
 | `styles` | 是 | 数组，包含 **1～20 套**风格对象；每项 `id` 不可重复且匹配 `^[a-z0-9][a-z0-9-]{0,63}$`，`name` 1～120 字符，`description` 不超过 500 字符 |
 
 ---

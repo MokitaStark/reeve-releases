@@ -17,15 +17,22 @@ Reeve 的外观主题插件采用纯声明式 JSON（`kind: "theme"`），单个
 
 | 字段 | 必填 | 校验规则 |
 | --- | --- | --- |
+| `manifestVersion` | 可选 | 清单版本，填 `1` 或省略（当前仅支持 `1`） |
+| `contractVersion` | 可选 | 插件契约版本，填 `1` 或省略（`1..HostPluginContractVersion`） |
 | `id` | 是 | 匹配 `^[a-z0-9][a-z0-9-]{0,63}$`（小写字母、数字与连字符，最长 64 字符，推荐以 `-theme` 结尾） |
 | `name` | 是 | 插件包显示名称，1～120 字符 |
 | `version` | 是 | 标准 SemVer 版本号，如 `"1.0.0"` |
 | `kind` | 是 | 固定为 `"theme"` |
 | `description` | 可选 | 主题设计风格说明（不超过 4000 字符） |
 | `author` | 可选 | 作者或团队名称（不超过 200 字符） |
+| `icon` | 可选 | 包内 `.svg` 或位图相对路径，或内置图标名 |
+| `engines` | 可选 | 宿主版本兼容性对象，如 `{ "reeve": ">=0.1.020" }` |
+| `releaseNotes` | 可选 | 版本更新说明 |
 | `themes` | 是 | 数组，包含 **1～20 套**主题对象，子主题 `id` 不可重复且同样匹配 `^[a-z0-9][a-z0-9-]{0,63}$` |
 | `themes[].light` | 是 | 浅色调色板对象，**必须包含 `background` 与 `text`**，其余未填项自动继承基底皮肤 |
 | `themes[].dark` | 是 | 深色调色板对象，**必须包含 `background` 与 `text`**，其余未填项自动继承基底皮肤 |
+| `runningCardEffects` | 可选 | 独立声明执行中卡片动效预设数组（`RunningCardEffectSpec[]`） |
+| `reasoningHuds` | 可选 | 独立声明推理强度 HUD 预设数组（`ReasoningHUDSpec[]`） |
 
 ### 颜色值格式规范
 
