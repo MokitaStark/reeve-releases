@@ -15,7 +15,23 @@ from urllib.parse import parse_qs, urlsplit
 DISPLAY = os.environ.get("DISPLAY", ":99")
 WIDTH = int(os.environ.get("DISPLAY_WIDTH", "1280") or "1280")
 HEIGHT = int(os.environ.get("DISPLAY_HEIGHT", "720") or "720")
-SECRET = os.environ.get("REEVE_DESKTOP_SECRET", "").strip()
+def _load_desktop_secret():
+    secret_file = (os.environ.get("REEVE_DESKTOP_SECRET_FILE") or "").strip()
+    candidates = [secret_file] if secret_file else []
+    candidates.append("/pty/.agent.secret")
+    for path in candidates:
+        try:
+            if path and os.path.isfile(path):
+                with open(path, "r", encoding="utf-8") as fh:
+                    val = fh.read().strip()
+                    if val:
+                        return val
+        except OSError:
+            continue
+    return os.environ.get("REEVE_DESKTOP_SECRET", "").strip()
+
+
+SECRET = _load_desktop_secret()
 PORT = int(os.environ.get("REEVE_DESKTOP_PORT", "18799") or "18799")
 
 CAPTURE_LOCK = threading.Lock()

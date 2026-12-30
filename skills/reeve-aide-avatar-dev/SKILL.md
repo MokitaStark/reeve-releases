@@ -19,7 +19,7 @@ description: 设计、开发、预览校验并交付 Reeve Aide Bot 原生与自
 | **后端校验与模板** | `apps/backend/internal/service/{workflows.go,models.go}`、`apps/backend/internal/httpapi/avatar_sync_test.go` | 校验 13 套预设 ID（非法返回 400）、规范化 `pastel`/`ink`/`night`（兼容旧值 `clay`/`plush`/`paper`/`oled_light`/`oled_dark`/`auto`）、内置默认 Aide 模板与 `role_updated` 实时广播 |
 | **Go 原生共享渲染引擎** | `packages/ui/aideavatar/{canvas2d.go,palette.go,presets.go,rig.go,draw_mascots.go,styles.go,render.go,avatar_test.go}` | 桌面端与移动端共用的零外部依赖 `mygo/ui.Painter` 矢量管线（13 形象 + 3 单 Bot 固定画风 + 8 态 + 950ms 戳一戳 + 离线 PNG 视觉验收测试） |
 | **桌面端接入与新建/编辑 UI** | `apps/desktop/internal/aide/avatar/alias.go`、`apps/desktop/internal/workbench/aideui/aide_contact_dialog.go` | 复导出 `reeve.local/ui/aideavatar`；13 形象实时缩略选择器 + **新建 Bot 时 3 画风固定选择，编辑已有 Bot 时锁定只读（`已固定 · ...`），严禁全局统一切换** |
-| **移动端原生接入** | `apps/mobile-native/internal/uiapp/{aide_view_drawer.go,aide_group_sheet.go,aide_view_room.go,app.go,aide_avatar_test.go}` | 收件箱列表、私聊详情顶栏、群聊成员与执行抽屉、群聊气泡全量接入 `reeve.local/ui/aideavatar`，经 `role_updated` 实时同步且严格隔离移动端明暗主题 |
+| **移动端原生接入** | `apps/ios/`（`packages/mobilecore/`） | 原生 SwiftUI 移动端通过 `packages/mobilecore` 同步角色头像预设与画风配置（原 MyGo `apps/mobile-native` 已退役移除） |
 | **Web 端 Canvas2D 同步引擎** | `apps/web/src/components/desktop/{botAvatarPresets.ts,botAvatarRenderer.ts,BotAvatar.tsx}` | 与 Go 端 1:1 对齐的 13 形象 + 3 单 Bot 固定画风 + 8 态 + 悬停眼神跟随 + 点击戳一戳 + `IntersectionObserver` 离屏 0 FPS 节能 |
 
 ### 内置 13 套预设形象（十二生肖 + 猫咪）
@@ -389,4 +389,4 @@ console.log("Aide 形象清单校验通过:", m.id, "共", m.avatars.length, "�
 
 ### Step 5 · 安装启用与回归验证
 - **自定义插件包**：交付校验通过的 `.reeve/plugins/<plugin-id>/reeve.plugin.json` 与预览页；宿主支持 `install_plugin` 时走安全预检与审批卡安装。
-- **原生内置改动**：必须同时通过 `packages/protocol`、`packages/ui`、`apps/backend`、`apps/desktop`、`apps/mobile-native` 的 `go build ./...` 与头像单测（含 `packages/ui/aideavatar`、`TestRoleAvatarEndpointAndRoleUpdatedDelta`、`apps/mobile-native/internal/uiapp` 头像单测），以及 `apps/web` 的 `npm run typecheck && npm run build`。
+- **原生内置改动**：必须同时通过 `packages/protocol`、`packages/ui`、`packages/mobilecore`、`apps/backend`、`apps/desktop` 的 `go build ./...` 与头像单测（含 `packages/ui/aideavatar`、`TestRoleAvatarEndpointAndRoleUpdatedDelta`），以及 `apps/web` 的 `npm run typecheck && npm run build`。

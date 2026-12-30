@@ -45,7 +45,8 @@ powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\Programs\Reeve\reeve
 | **标准推荐** | 完整个人云站：代码构建测试 + 内置 Chromium 浏览器自动化 + 多任务并发 | **2 vCPU** | **2–4 GB**（同时跑 Chromium + 编译推荐 4 GB） | **20–40 GB** | ≥ 5 Mbps |
 | **云电脑增强** | 启用 `--enable-aide-computers`（Per-Aide 专属隔离虚拟桌面池与远控看屏） | **4 vCPU+** | **8 GB+**（按实际开启运行的云电脑数每台预留 `1–2 GB` / `0.5–1 vCPU`） | **40–80 GB+** | ≥ 10 Mbps |
 
-> - Per-Aide 专属云电脑默认 **7×24 常驻在线、不自动休眠**（`REEVE_AIDE_COMPUTER_IDLE_SLEEP_MINUTES=0`）；也保留手动休眠与按需自定义闲置阈值的能力，按实际同时开启运行的云电脑数量预留配置即可。
+> - **统一口径**：Reeve Station（含原 Reeve Node）是唯一执行底座，隔离桌面容器（`reeve-aide-desktop`，原 Aide 云电脑）是 Station 上按需启用的可选运行时能力。
+> - Station 隔离桌面默认 **7×24 常驻在线、不自动休眠**（`REEVE_AIDE_COMPUTER_IDLE_SLEEP_MINUTES=0`）；也保留手动休眠与按需自定义闲置阈值的能力，按实际同时开启运行的隔离桌面数量预留配置即可。
 > - 1–2 GB 小内存机器如会运行编译构建或无头浏览器，建议开启 `2 GB` Swap 以防突发 OOM。
 
 ### 系统、运行时与网络端口
