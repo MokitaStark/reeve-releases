@@ -7,6 +7,7 @@ import hmac
 import json
 import os
 import subprocess
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -263,7 +264,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _authorized(self):
         if not SECRET:
-            return True
+            return False
         got = (self.headers.get("X-Reeve-Desktop-Secret") or "").strip()
         return hmac.compare_digest(got, SECRET)
 
@@ -346,5 +347,11 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if not SECRET:
+        print(
+            "WARNING: REEVE_DESKTOP_SECRET is empty; aide-desktop agent is running fail-closed and rejecting unauthenticated requests.",
+            file=sys.stderr,
+            flush=True,
+        )
     server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     server.serve_forever()

@@ -42,6 +42,7 @@ services:
     restart: unless-stopped
     environment:
       REEVE_AIDE_COMPUTERS_ROOT: /aide-computers
+      REEVE_DESKTOP_SECRET: ${REEVE_DESKTOP_SECRET:-}
       REEVE_CHROME_UID: ${REEVE_CHROME_UID:-1001}
       REEVE_CHROME_GID: ${REEVE_CHROME_GID:-1001}
     volumes:

@@ -1,20 +1,20 @@
 #!/bin/sh
-# Reeve 跨平台一键环境检测与安装脚本 (macOS / Linux)
+# Reeve Cross-Platform Environment Check & Desktop Installer (macOS / Linux)
 #
-# 一键检测环境并安装最新版 Reeve：
+# Install latest Reeve Desktop:
 #   curl -fsSL https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.sh | sh
-#   （自动优先 GitHub、失败后自动回退 Gitee）：
+#   (Auto fallback from GitHub to Gitee):
 #   curl -fsSL https://gitee.com/mokitaCheng/reeve-releases/raw/main/install.sh | REEVE_SOURCE=auto sh
-#   （国内镜像 Gitee 源）：
+#   (China mirror via Gitee):
 #   curl -fsSL https://gitee.com/mokitaCheng/reeve-releases/raw/main/install.sh | REEVE_SOURCE=gitee sh
 #
-# 一键检测、自动补齐缺失环境依赖（Git / Ripgrep / Node / Linux GTK4 等）并安装 Reeve：
+# Install missing recommended dependencies automatically and install Reeve:
 #   curl -fsSL https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.sh | sh -s -- --install-deps
 #
-# 仅执行宿主机环境诊断：
+# Run host environment diagnostics only:
 #   curl -fsSL https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.sh | sh -s -- --check-only
 #
-# 卸载 Reeve（保留用户项目与会话数据）：
+# Uninstall Reeve Desktop (keeps user projects and conversation data):
 #   curl -fsSL https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.sh | sh -s -- --uninstall
 
 set -eu
@@ -33,29 +33,79 @@ NO_OPEN="${REEVE_NO_OPEN:-}"
 AUTO_INSTALL_DEPS="${REEVE_INSTALL_DEPS:-0}"
 CHECK_ONLY=0
 UNINSTALL=0
+STANDALONE_CLI_CMD="curl -fsSL https://github.com/MokitaStark/reeve-releases/raw/main/install-cli.sh | sh"
+
+RAW_UI_LANG="${REEVE_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}"
+case "$RAW_UI_LANG" in
+zh* | ZH*) UI_LANG="zh" ;;
+*) UI_LANG="en" ;;
+esac
+
+is_zh() {
+	[ "$UI_LANG" = "zh" ]
+}
+
+msg() {
+	if is_zh; then
+		printf '%s' "$1"
+	else
+		printf '%s' "$2"
+	fi
+}
 
 usage() {
-	cat <<EOF
+	if is_zh; then
+		cat <<EOF
 用法: sh install.sh [选项]
 
 说明:
-  本脚本仅安装 Reeve 桌面客户端。纯 CLI 安装（含 Linux arm64 / 无头服务器）
-  请使用独立脚本 install-cli.sh；个人云站部署请使用 scripts/install-station.sh。
+  本脚本安装 Reeve 桌面客户端（macOS 安装后自动将随包旗舰 CLI 软链为 ~/.local/bin/reeve，不覆盖已有独立 CLI）。
+  纯 CLI 独立安装（含 Intel Mac / Linux arm64 / 无头服务器）请运行:
+    $STANDALONE_CLI_CMD
+  个人云站部署请使用 scripts/install-station.sh。
 
 选项:
   --source <SRC>   指定下载源（auto、github 或 gitee，默认 github；auto 优先 GitHub 失败回退 Gitee）
   --install-deps   自动调用系统包管理器 (brew/apt/dnf/pacman) 安装缺失的推荐环境依赖
   --check-only     仅执行宿主机环境检测，不下载或安装 $APP_NAME
   --no-open        安装完成后不自动启动 $APP_NAME
-  --uninstall      卸载已安装的 ${APP_NAME}（保留用户配置与项目数据）
+  --uninstall      卸载已安装的 ${APP_NAME}（保留用户配置、项目数据与独立安装的 CLI）
   -h, --help       显示本帮助信息
 
 环境变量:
   REEVE_SOURCE=auto|github|gitee  指定默认下载源（支持 auto 自动回退 Gitee）
-  REEVE_INSTALL_DEPS=1   等同于 --install-deps
-  REEVE_INSTALL_DIR=...  自定义安装目录（macOS 默认 /Applications 或 ~/Applications，Linux 默认 ~/.local/reeve.app）
-  REEVE_NO_OPEN=1        等同于 --no-open
+  REEVE_LANG=en|zh-CN             覆盖安装脚本提示语言（默认自动跟随终端 locale）
+  REEVE_INSTALL_DEPS=1            等同于 --install-deps
+  REEVE_INSTALL_DIR=...           自定义安装目录（macOS 默认 /Applications 或 ~/Applications，Linux 默认 ~/.local/reeve.app）
+  REEVE_NO_OPEN=1                 等同于 --no-open
 EOF
+	else
+		cat <<EOF
+Usage: sh install.sh [options]
+
+Description:
+  Installs the Reeve Desktop client (on macOS, links the bundled flagship CLI to
+  ~/.local/bin/reeve without overwriting an existing standalone CLI installation).
+  For standalone CLI installation (including Intel Mac, Linux arm64, and headless servers):
+    $STANDALONE_CLI_CMD
+  For self-hosted Reeve Station deployment, use scripts/install-station.sh.
+
+Options:
+  --source <SRC>   Download source: auto, github, or gitee (default: github; auto falls back to Gitee)
+  --install-deps   Automatically install missing recommended dependencies via brew/apt/dnf/pacman
+  --check-only     Run host environment diagnostics without downloading or installing $APP_NAME
+  --no-open        Do not launch $APP_NAME automatically after installation
+  --uninstall      Uninstall $APP_NAME (preserves user settings, project data, and standalone CLI)
+  -h, --help       Show this help message
+
+Environment variables:
+  REEVE_SOURCE=auto|github|gitee  Default download source
+  REEVE_LANG=en|zh-CN             Override installer output language (auto-detected by default)
+  REEVE_INSTALL_DEPS=1            Equivalent to --install-deps
+  REEVE_INSTALL_DIR=...           Custom install directory (macOS: /Applications or ~/Applications; Linux: ~/.local/reeve.app)
+  REEVE_NO_OPEN=1                 Equivalent to --no-open
+EOF
+	fi
 }
 
 info() {
@@ -71,7 +121,22 @@ warn() {
 }
 
 fail() {
-	printf '\033[1;31m错误:\033[0m %s\n' "$*" >&2
+	printf '\033[1;31m%s:\033[0m %s\n' "$(msg '错误' 'Error')" "$*" >&2
+	exit 1
+}
+
+fail_unsupported_gui_arch() {
+	platform_desc_zh="$1"
+	platform_desc_en="$2"
+	if is_zh; then
+		printf '\033[1;31m错误:\033[0m %s\n' "$platform_desc_zh" >&2
+		printf '  请直接复制并运行以下独立旗舰 CLI 安装命令：\n' >&2
+		printf '    %s\n' "$STANDALONE_CLI_CMD" >&2
+	else
+		printf '\033[1;31mError:\033[0m %s\n' "$platform_desc_en" >&2
+		printf '  Install the standalone flagship Reeve CLI directly by running:\n' >&2
+		printf '    %s\n' "$STANDALONE_CLI_CMD" >&2
+	fi
 	exit 1
 }
 
@@ -100,7 +165,8 @@ fetch_text() {
 			;;
 		esac
 	else
-		fail "未检测到 curl 或 wget，请先安装其中之一"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "未检测到 curl 或 wget，请先安装其中之一"
+		fail "Neither curl nor wget was found; please install one of them first"
 	fi
 }
 
@@ -126,7 +192,8 @@ fetch_file() {
 			;;
 		esac
 	else
-		fail "未检测到 curl 或 wget，请先安装其中之一"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "未检测到 curl 或 wget，请先安装其中之一"
+		fail "Neither curl nor wget was found; please install one of them first"
 	fi
 }
 
@@ -139,26 +206,32 @@ detect_platform() {
 		case "$arch_name" in
 		arm64 | aarch64) ARCH="arm64" ;;
 		x86_64 | amd64)
-			# 在 Apple Silicon 的 Rosetta 终端下自动识别原生 arm64
+			# Detect native arm64 even when running inside a Rosetta x86_64 terminal on Apple Silicon
 			if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || echo 0)" = "1" ]; then
 				ARCH="arm64"
 			else
-				fail "当前 macOS 官方发行包仅针对 Apple Silicon (arm64) 构建"
+				fail_unsupported_gui_arch \
+					"Reeve macOS 桌面 GUI 安装包暂仅构建 Apple Silicon (darwin/arm64)，当前为 Intel Mac (darwin/amd64)。" \
+					"Reeve Desktop GUI for macOS is currently built for Apple Silicon (darwin/arm64) only; detected Intel Mac (darwin/amd64)."
 			fi
 			;;
-		*) fail "不支持的 macOS 架构: $arch_name" ;;
+		*) fail "$(msg "不支持的 macOS 架构: $arch_name" "Unsupported macOS architecture: $arch_name")" ;;
 		esac
 		;;
 	Linux)
 		OS="linux"
 		case "$arch_name" in
 		x86_64 | amd64) ARCH="amd64" ;;
-		aarch64 | arm64) fail "当前 Linux 桌面预编译发行包仅构建 x86_64 (amd64)；Linux arm64 请使用独立 CLI 安装脚本 install-cli.sh（或源码构建）" ;;
-		*) fail "不支持的 Linux 架构: $arch_name" ;;
+		aarch64 | arm64)
+			fail_unsupported_gui_arch \
+				"Reeve Linux 桌面 GUI 安装包暂仅构建 x86_64 (linux/amd64)，当前为 Linux ARM64 (linux/arm64)。" \
+				"Reeve Desktop GUI for Linux is currently built for x86_64 (linux/amd64) only; detected Linux ARM64 (linux/arm64)."
+			;;
+		*) fail "$(msg "不支持的 Linux 架构: $arch_name" "Unsupported Linux architecture: $arch_name")" ;;
 		esac
 		;;
 	*)
-		fail "当前脚本仅支持 macOS 与 Linux（Windows 请使用 PowerShell 运行 install.ps1）"
+		fail "$(msg '当前脚本仅支持 macOS 与 Linux（Windows 请使用 PowerShell 运行 install.ps1）' 'This script supports macOS and Linux only (on Windows, run install.ps1 in PowerShell)')"
 		;;
 	esac
 	TARGET="${OS}-${ARCH}"
@@ -193,7 +266,7 @@ run_root_pkg() {
 	elif has_cmd sudo; then
 		sudo "$@"
 	else
-		warn "需要 root 权限或 sudo 以执行: $*"
+		warn "$(msg "需要 root 权限或 sudo 以执行: $*" "Root privileges or sudo are required to run: $*")"
 		return 1
 	fi
 }
@@ -203,10 +276,10 @@ install_missing_deps() {
 	if [ -z "$missing_list" ]; then
 		return 0
 	fi
-	info "正在自动安装缺失的环境依赖: $missing_list"
+	info "$(msg "正在自动安装缺失的环境依赖: $missing_list" "Automatically installing missing dependencies: $missing_list")"
 	if [ "$OS" = "darwin" ]; then
 		if ! has_cmd brew; then
-			warn "未检测到 Homebrew (brew)，跳过自动安装可选依赖。可前往 https://brew.sh 安装后重试。"
+			warn "$(msg '未检测到 Homebrew (brew)，跳过自动安装可选依赖。可前往 https://brew.sh 安装后重试。' 'Homebrew (brew) was not found; skipping automatic installation of optional dependencies. Install from https://brew.sh and retry.')"
 			return 0
 		fi
 		for pkg in $missing_list; do
@@ -263,67 +336,71 @@ install_missing_deps() {
 			run_root_pkg pacman -Sy --noconfirm $pac_pkgs || true
 		fi
 	else
-		warn "未识别到 apt-get / dnf / pacman，请手动安装: $missing_list"
+		warn "$(msg "未识别到 apt-get / dnf / pacman，请手动安装: $missing_list" "Could not find apt-get, dnf, or pacman; please install manually: $missing_list")"
 	fi
 }
 
 check_environment() {
-	info "1/3 检测宿主机运行环境 ($TARGET)"
-	ok "操作系统与架构: $(uname -s) $(uname -m) -> $TARGET"
-	ok "Reeve 核心运行时: 安装包已内置独立 Go 后台与 SQLite 引擎（零外部运行时依赖）"
+	info "$(msg "1/3 检测宿主机运行环境 ($TARGET)" "1/3 Checking host runtime environment ($TARGET)")"
+	ok "$(msg "操作系统与架构" "OS & Architecture"): $(uname -s) $(uname -m) -> $TARGET"
+	ok "$(msg 'Reeve 核心运行时: 安装包已内置独立 Go 后台与 SQLite 引擎（零外部运行时依赖）' 'Reeve core runtime: self-contained Go daemon & SQLite engine bundled (zero external runtime required)')"
 
 	missing_deps=""
 
 	if ! has_cmd tar || ! has_cmd gzip; then
-		fail "系统缺少基础解压工具 tar 或 gzip"
+		fail "$(msg '系统缺少基础解压工具 tar 或 gzip' 'Missing required archive utilities: tar or gzip')"
 	fi
 
-	# Linux GTK4 桌面环境检查
+	# Linux GTK4 desktop runtime check
 	if [ "$OS" = "linux" ]; then
 		if has_cmd ldconfig && ldconfig -p 2>/dev/null | grep -q "libgtk-4.so"; then
-			ok "Linux 图形运行时: 已就绪 (libgtk-4)"
+			ok "$(msg 'Linux 图形运行时: 已就绪 (libgtk-4)' 'Linux GUI runtime: ready (libgtk-4)')"
 		elif [ -f /usr/lib/x86_64-linux-gnu/libgtk-4.so.1 ] || [ -f /usr/lib64/libgtk-4.so.1 ] || [ -f /usr/lib/libgtk-4.so.1 ]; then
-			ok "Linux 图形运行时: 已就绪 (libgtk-4)"
+			ok "$(msg 'Linux 图形运行时: 已就绪 (libgtk-4)' 'Linux GUI runtime: ready (libgtk-4)')"
 		else
-			warn "Linux 图形运行时: 未检测到 libgtk-4（桌面窗口渲染需要 GTK4）"
+			warn "$(msg 'Linux 图形运行时: 未检测到 libgtk-4（桌面窗口渲染需要 GTK4）' 'Linux GUI runtime: libgtk-4 not detected (GTK4 is required for desktop window rendering)')"
 			missing_deps="$missing_deps gtk4"
 		fi
 	fi
 
-	# Git 检查
+	# Git check
 	if has_cmd git; then
-		ok "Git 版本控制与多智能体 Worktree 隔离: $(git --version 2>/dev/null | head -n 1)"
+		git_ver="$(git --version 2>/dev/null | head -n 1)"
+		ok "$(msg "Git 版本控制与多智能体 Worktree 隔离: $git_ver" "Git version control & multi-agent worktree isolation: $git_ver")"
 	else
-		warn "Git: 未安装（建议安装以启用代码变更审阅与多智能体 Worktree 沙箱）"
+		warn "$(msg 'Git: 未安装（建议安装以启用代码变更审阅与多智能体 Worktree 沙箱）' 'Git: not installed (recommended for diff review and multi-agent Git worktree sandboxes)')"
 		missing_deps="$missing_deps git"
 	fi
 
-	# Ripgrep 检查
+	# Ripgrep check
 	if has_cmd rg; then
-		ok "Ripgrep 高速代码搜索: $(rg --version 2>/dev/null | head -n 1)"
+		rg_ver="$(rg --version 2>/dev/null | head -n 1)"
+		ok "$(msg "Ripgrep 高速代码搜索: $rg_ver" "Ripgrep fast code search: $rg_ver")"
 	else
-		warn "Ripgrep (rg): 未安装（将自动回退至内置 Go 文件检索；安装 rg 可获得更快大仓库搜索体验）"
+		warn "$(msg 'Ripgrep (rg): 未安装（将自动回退至内置 Go 文件检索；安装 rg 可获得更快大仓库搜索体验）' 'Ripgrep (rg): not installed (falls back to built-in Go search; install rg for faster search on large repos)')"
 		missing_deps="$missing_deps ripgrep"
 	fi
 
-	# Node / Bun 检查（用于内置 JS 插件 Worker）
+	# Node / Bun check (for JS plugin workers)
 	if has_cmd bun; then
-		ok "插件脚本运行时: Bun $(bun --version 2>/dev/null | head -n 1)"
+		bun_ver="$(bun --version 2>/dev/null | head -n 1)"
+		ok "$(msg "插件脚本运行时: Bun $bun_ver" "Plugin script runtime: Bun $bun_ver")"
 	elif has_cmd node; then
-		ok "插件脚本运行时: Node.js $(node --version 2>/dev/null | head -n 1)"
+		node_ver="$(node --version 2>/dev/null | head -n 1)"
+		ok "$(msg "插件脚本运行时: Node.js $node_ver" "Plugin script runtime: Node.js $node_ver")"
 	else
-		warn "Node.js / Bun: 未安装（基础对话与内置工具无需安装；运行 JS 插件 Worker 或 npm 安装外部 CLI 时需要）"
+		warn "$(msg 'Node.js / Bun: 未安装（基础对话与内置工具无需安装；运行 JS 插件 Worker 或 npm 安装外部 CLI 时需要）' 'Node.js / Bun: not installed (optional; only needed for JS plugin workers or installing external npm CLIs)')"
 		missing_deps="$missing_deps node"
 	fi
 
-	# Chrome / Chromium 检查（用于 CDP 浏览器自动化）
+	# Chrome / Chromium check (for CDP browser automation)
 	if browser_bin="$(detect_browser)"; then
-		ok "CDP 自动化浏览器: $browser_bin"
+		ok "$(msg "CDP 自动化浏览器: $browser_bin" "CDP automation browser: $browser_bin")"
 	else
-		warn "Chrome / Chromium: 未检测到（如需使用内置 CDP 自动化浏览器面板，可安装 Google Chrome 或 Chromium）"
+		warn "$(msg 'Chrome / Chromium: 未检测到（如需使用内置 CDP 自动化浏览器面板，可安装 Google Chrome 或 Chromium）' 'Chrome / Chromium: not detected (install Google Chrome or Chromium to enable the built-in CDP browser automation panel)')"
 	fi
 
-	# 外部编码 Agent CLI 探测
+	# External coding Agent CLI probe
 	detected_clis=""
 	for cli in claude codex gemini aider agy opencode goose; do
 		if has_cmd "$cli"; then
@@ -331,16 +408,20 @@ check_environment() {
 		fi
 	done
 	if [ -n "$detected_clis" ]; then
-		ok "已识别外部编码 CLI:${detected_clis}（可直接作为团队角色协同调度）"
+		ok "$(msg "已识别外部编码 CLI:${detected_clis}（可直接作为团队角色协同调度）" "Detected external coding CLIs:${detected_clis} (ready for multi-agent team orchestration)")"
 	else
-		ok "外部编码 CLI: 暂未安装（启动 Reeve 后可在「设置 → Agent CLI」中一键安装）"
+		ok "$(msg '外部编码 CLI: 暂未安装（启动 Reeve 后可在「设置 → Agent CLI」中一键安装）' 'External coding CLIs: none installed yet (can be installed anytime from Settings -> Agent CLI)')"
 	fi
 
 	if [ -n "$missing_deps" ]; then
 		if [ "$AUTO_INSTALL_DEPS" = "1" ]; then
 			install_missing_deps "$missing_deps"
 		else
-			printf '  \033[0;36m提示:\033[0m 如需脚本自动补齐上述可选依赖，可追加 \033[1m--install-deps\033[0m 参数重新运行。\n'
+			if is_zh; then
+				printf '  \033[0;36m提示:\033[0m 如需脚本自动补齐上述可选依赖，可追加 \033[1m--install-deps\033[0m 参数重新运行。\n'
+			else
+				printf '  \033[0;36mTip:\033[0m Re-run with \033[1m--install-deps\033[0m to install the missing dependencies above automatically.\n'
+			fi
 		fi
 	fi
 }
@@ -481,7 +562,8 @@ validate_base_url() {
 		return 0
 		;;
 	*)
-		fail "拒绝非 HTTPS 安装源地址: $base"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "拒绝非 HTTPS 安装源地址: $base"
+		fail "Refusing non-HTTPS release source URL: $base"
 		;;
 	esac
 }
@@ -489,11 +571,13 @@ validate_base_url() {
 validate_version_string() {
 	case "$1" in
 	"" | *[!0-9A-Za-z.-]* | .* | *.)
-		fail "版本号格式非法: $1"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "版本号格式非法: $1"
+		fail "Invalid version string: $1"
 		;;
 	esac
 	if ! printf '%s' "$1" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$'; then
-		fail "版本号格式不符合发布规范: $1"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "版本号格式不符合发布规范: $1"
+		fail "Version format does not match release specification: $1"
 	fi
 }
 
@@ -522,7 +606,11 @@ h.update(fs.readFileSync(process.argv[1]));
 process.stdout.write(h.digest("hex"));
 ' "$file"
 	else
-		fail "未找到 SHA-256 计算工具（sha256sum/shasum/openssl/python3/node）"
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "未找到 SHA-256 计算工具（sha256sum/shasum/openssl/python3/node）"
+		else
+			fail "No SHA-256 tool found (sha256sum/shasum/openssl/python3/node)"
+		fi
 	fi
 }
 
@@ -539,7 +627,6 @@ pub = base64.b64decode(sys.argv[3], validate=True)
 if len(digest) != 32 or len(sig) != 64 or len(pub) != 32:
     sys.exit(1)
 
-b = 256
 q = 2**255 - 19
 l = 2**252 + 27742317777372353535851937790883648493
 d = (-121665 * pow(121666, q - 2, q)) % q
@@ -589,15 +676,6 @@ def decodepoint(s):
     if (x & 1) != sign:
         x = q - x
     return (x, y, 1, (x * y) % q)
-
-def encodepoint(P):
-    x, y, z, _ = P
-    zinv = pow(z, q - 2, q)
-    x = (x * zinv) % q
-    y = (y * zinv) % q
-    bits = bytearray(y.to_bytes(32, "little"))
-    bits[31] |= (x & 1) << 7
-    return bytes(bits)
 
 def is_equal(P, Q):
     x1, y1, z1, _ = P
@@ -689,55 +767,79 @@ verify_archive_signature() {
 	sig_b64="$2"
 	pub_b64="$3"
 	if [ -z "$sig_b64" ] || [ -z "$pub_b64" ]; then
-		fail "缺少安装包 Ed25519 签名或公钥"
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "缺少安装包 Ed25519 签名或公钥"
+		else
+			fail "Missing archive Ed25519 signature or public key"
+		fi
 	fi
 	digest_hex="$(compute_sha256_file "$archive_file")"
+	if [ "${UI_LANG:-zh}" = "zh" ]; then
+		sig_ok_msg="安装包 Ed25519 密码学签名校验通过 (SHA-256: ${digest_hex})"
+		sig_fail_msg="安装包 Ed25519 签名校验失败，文件可能已被篡改"
+	else
+		sig_ok_msg="Archive Ed25519 cryptographic signature verified (SHA-256: ${digest_hex})"
+		sig_fail_msg="Archive Ed25519 signature verification failed; the file may have been tampered with"
+	fi
 	if has_cmd python3; then
 		if verify_ed25519_digest_python "$digest_hex" "$sig_b64" "$pub_b64"; then
-			ok "安装包 Ed25519 密码学签名校验通过 (SHA-256: ${digest_hex})"
+			ok "$sig_ok_msg"
 			return 0
 		fi
-		fail "安装包 Ed25519 签名校验失败，文件可能已被篡改"
+		fail "$sig_fail_msg"
 	elif has_cmd node; then
 		if verify_ed25519_digest_node "$digest_hex" "$sig_b64" "$pub_b64"; then
-			ok "安装包 Ed25519 密码学签名校验通过 (SHA-256: ${digest_hex})"
+			ok "$sig_ok_msg"
 			return 0
 		fi
-		fail "安装包 Ed25519 签名校验失败，文件可能已被篡改"
+		fail "$sig_fail_msg"
 	elif has_cmd openssl; then
 		if verify_ed25519_digest_openssl "$digest_hex" "$sig_b64" "$pub_b64"; then
-			ok "安装包 Ed25519 密码学签名校验通过 (SHA-256: ${digest_hex})"
+			ok "$sig_ok_msg"
 			return 0
 		fi
-		fail "安装包 Ed25519 签名校验失败或 OpenSSL 版本过旧，文件可能已被篡改"
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "安装包 Ed25519 签名校验失败或 OpenSSL 版本过旧，文件可能已被篡改"
+		else
+			fail "Archive Ed25519 signature verification failed or OpenSSL is too old"
+		fi
 	else
-		fail "未找到支持 Ed25519 验签的运行时 (python3 / node / OpenSSL)，已拒绝继续安装"
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "未找到支持 Ed25519 验签的运行时 (python3 / node / OpenSSL)，已拒绝继续安装"
+		else
+			fail "No runtime capable of Ed25519 verification found (python3 / node / OpenSSL); aborting installation"
+		fi
 	fi
 }
 
 validate_install_dir() {
 	dir="$1"
 	if [ -z "$dir" ]; then
-		fail "安装目录不能为空"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "安装目录不能为空"
+		fail "Install directory cannot be empty"
 	fi
 	nl="$(printf '\n_')"
 	nl="${nl%_}"
 	cr="$(printf '\r')"
 	case "$dir" in
 	*"$nl"* | *"$cr"*)
-		fail "安装目录包含非法控制字符"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "安装目录包含非法控制字符"
+		fail "Install directory contains invalid control characters"
 		;;
 	*'$'* | *'`'* | *'"'* | *"'"* | *'\'* | *';'* | *'|'* | *'&'* | *'<'* | *'>'*)
-		fail "安装目录包含不安全特殊字符: $dir"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "安装目录包含不安全特殊字符: $dir"
+		fail "Install directory contains unsafe special characters: $dir"
 		;;
 	esac
 	norm="${dir%/}"
 	if [ -z "$norm" ] || [ "$norm" = "/" ] || [ "$norm" = "." ] || [ "$norm" = ".." ] || [ "$norm" = "$HOME" ]; then
-		fail "拒绝使用危险的安装目录: $dir"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "拒绝使用危险的安装目录: $dir"
+		fail "Refusing unsafe install directory: $dir"
 	fi
 	case "$norm" in
 	.. | ../* | */.. | */../*)
-		fail "安装目录不允许包含 .. 路径片段: $dir"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "安装目录不允许包含 .. 路径片段: $dir"
+		fail "Install directory must not contain '..' path segments: $dir"
 		;;
 	esac
 }
@@ -745,9 +847,13 @@ validate_install_dir() {
 verify_tar_archive_safety() {
 	archive_file="$1"
 	required_prefix="${2:-}"
-	entries="$(tar -tzf "$archive_file")" || fail "读取归档目录失败: $archive_file"
+	if ! entries="$(tar -tzf "$archive_file")"; then
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "读取归档目录失败: $archive_file"
+		fail "Failed to list archive entries: $archive_file"
+	fi
 	if [ -z "$entries" ]; then
-		fail "安装包归档内容为空"
+		[ "${UI_LANG:-zh}" = "zh" ] && fail "安装包归档内容为空"
+		fail "Archive is empty"
 	fi
 	old_ifs="$IFS"
 	IFS='
@@ -761,13 +867,15 @@ verify_tar_archive_safety() {
 		case "$entry" in
 		/*)
 			IFS="$old_ifs"
-			fail "安装包包含非法的绝对路径成员: $entry"
+			[ "${UI_LANG:-zh}" = "zh" ] && fail "安装包包含非法的绝对路径成员: $entry"
+			fail "Archive contains illegal absolute path entry: $entry"
 			;;
 		esac
 		case "$clean" in
 		.. | ../* | */.. | */../*)
 			IFS="$old_ifs"
-			fail "安装包包含路径穿越成员: $entry"
+			[ "${UI_LANG:-zh}" = "zh" ] && fail "安装包包含路径穿越成员: $entry"
+			fail "Archive contains path traversal entry: $entry"
 			;;
 		esac
 		if [ -n "$required_prefix" ]; then
@@ -775,13 +883,19 @@ verify_tar_archive_safety() {
 			"$required_prefix" | "$required_prefix"/*) ;;
 			*)
 				IFS="$old_ifs"
-				fail "安装包包含预期目录外的成员: $entry"
+				[ "${UI_LANG:-zh}" = "zh" ] && fail "安装包包含预期目录外的成员: $entry"
+				fail "Archive contains entry outside expected bundle prefix: $entry"
 				;;
 			esac
 		fi
 	done
 	IFS="$old_ifs"
 
+	if [ "${UI_LANG:-zh}" = "zh" ]; then
+		link_err_msg="安装包在解压前检测到危险符号链接或硬链接成员"
+	else
+		link_err_msg="Unsafe symlink or hardlink detected in archive before extraction"
+	fi
 	if has_cmd python3; then
 		python3 -c '
 import posixpath, sys, tarfile
@@ -800,7 +914,7 @@ with tarfile.open(sys.argv[1], "r:*") as tf:
             if joined == ".." or joined.startswith("../"):
                 sys.stderr.write(f"escaping symlink rejected: {m.name} -> {target}\n")
                 sys.exit(1)
-' "$archive_file" || fail "安装包在解压前检测到危险符号链接或硬链接成员"
+' "$archive_file" || fail "$link_err_msg"
 	else
 		tar -tvzf "$archive_file" | awk '
 			substr($1, 1, 1) == "h" { exit 1 }
@@ -810,7 +924,7 @@ with tarfile.open(sys.argv[1], "r:*") as tf:
 				target = substr($0, pos + 4)
 				if (target == "" || target ~ /^\// || target ~ /(^|\/)\.\.(\/|$)/) exit 1
 			}
-		' || fail "安装包在解压前检测到危险符号链接或硬链接成员"
+		' || fail "$link_err_msg"
 	fi
 }
 
@@ -819,6 +933,11 @@ verify_extracted_symlinks() {
 	links="$(find "$root_dir" -type l 2>/dev/null || true)"
 	if [ -z "$links" ]; then
 		return 0
+	fi
+	if [ "${UI_LANG:-zh}" = "zh" ]; then
+		escape_msg="安装包解压后包含越界符号链接"
+	else
+		escape_msg="Extracted archive contains an escaping symlink"
 	fi
 	if has_cmd python3; then
 		python3 -c '
@@ -831,7 +950,7 @@ for path in sys.stdin.read().splitlines():
     if resolved != root and not resolved.startswith(root + os.sep):
         sys.stderr.write(f"symlink escapes staging directory: {path} -> {resolved}\n")
         sys.exit(1)
-' "$root_dir" <<EOF || fail "安装包解压后包含越界符号链接"
+' "$root_dir" <<EOF || fail "$escape_msg"
 $links
 EOF
 	elif has_cmd node; then
@@ -844,11 +963,15 @@ for (const p of lines) {
   try { resolved = fs.realpathSync(p); } catch { process.exit(1); }
   if (resolved !== root && !resolved.startsWith(root + path.sep)) process.exit(1);
 }
-' "$root_dir" <<EOF || fail "安装包解压后包含越界符号链接"
+' "$root_dir" <<EOF || fail "$escape_msg"
 $links
 EOF
 	else
-		fail "安装包包含符号链接但缺少路径校验运行时"
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "安装包包含符号链接但缺少路径校验运行时"
+		else
+			fail "Archive contains symlinks, but neither python3 nor node is available to validate symlink safety"
+		fi
 	fi
 }
 
@@ -864,7 +987,11 @@ configure_source_defaults() {
 		RELEASE_REPO="${CUSTOM_RELEASE_REPO:-mokitaCheng/reeve-releases}"
 		;;
 	*)
-		fail "不支持的下载源: $active_source（可选值: auto, github, gitee）"
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "不支持的下载源: $active_source（可选值: auto, github, gitee）"
+		else
+			fail "Unsupported download source: $active_source (expected: auto, github, gitee)"
+		fi
 		;;
 	esac
 }
@@ -874,16 +1001,75 @@ try_resolve_manifest_from_source() {
 	configure_source_defaults "$active_source"
 	case "$RELEASE_REPO" in
 	*/*) ;;
-	*) fail "RELEASE_REPO 格式非法: $RELEASE_REPO" ;;
+	*)
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "RELEASE_REPO 格式非法: $RELEASE_REPO"
+		else
+			fail "Invalid RELEASE_REPO format: $RELEASE_REPO"
+		fi
+		;;
 	esac
 	if ! printf '%s' "$RELEASE_REPO" | grep -Eq '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'; then
-		fail "RELEASE_REPO 格式非法: $RELEASE_REPO"
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "RELEASE_REPO 格式非法: $RELEASE_REPO"
+		else
+			fail "Invalid RELEASE_REPO format: $RELEASE_REPO"
+		fi
 	fi
 	validate_base_url "$GITHUB_BASE"
 	if [ "$active_source" = "gitee" ]; then
 		latest_api="${GITHUB_BASE%/}/api/v5/repos/${RELEASE_REPO}/releases/latest"
-		latest_json="$(fetch_text "$latest_api" 2>/dev/null)" || return 1
-		latest_tag="$(parse_json_string "tag_name" "$latest_json")"
+		latest_tag=""
+		if latest_json="$(fetch_text "$latest_api" 2>/dev/null)"; then
+			cand_tag="$(parse_json_string "tag_name" "$latest_json")"
+			if printf '%s' "$cand_tag" | grep -Eq '^desktop-v[0-9A-Za-z._-]+$'; then
+				latest_tag="$cand_tag"
+			fi
+		fi
+		# Fall back to /releases?per_page=20&direction=desc when /releases/latest returns cli-v* or fails
+		if [ -z "$latest_tag" ]; then
+			list_api="${GITHUB_BASE%/}/api/v5/repos/${RELEASE_REPO}/releases?per_page=20&direction=desc"
+			list_json="$(fetch_text "$list_api" 2>/dev/null)" || return 1
+			if has_cmd python3; then
+				latest_tag="$(python3 -c '
+import json, re, sys
+data = json.load(sys.stdin)
+for rel in (data if isinstance(data, list) else []):
+    if isinstance(rel, dict) and not rel.get("draft") and not rel.get("prerelease"):
+        tag = str(rel.get("tag_name") or "").strip()
+        if re.match(r"^desktop-v[0-9A-Za-z._-]+$", tag):
+            print(tag)
+            break
+' <<EOF 2>/dev/null || true
+$list_json
+EOF
+)"
+			elif has_cmd node; then
+				latest_tag="$(node -e '
+  const fs = require("fs");
+  for (const rel of (JSON.parse(fs.readFileSync(0, "utf8")) || [])) {
+    if (rel && !rel.draft && !rel.prerelease) {
+      const tag = String(rel.tag_name || "").trim();
+      if (/^desktop-v[0-9A-Za-z._-]+$/.test(tag)) { console.log(tag); break; }
+    }
+  }
+' <<EOF 2>/dev/null || true
+$list_json
+EOF
+)"
+			else
+				latest_tag="$(printf '%s\n' "$list_json" | awk '
+				  BEGIN { RS = "\\{"; FS = "\n" }
+				  /"tag_name"[[:space:]]*:[[:space:]]*"desktop-v/ {
+					if ($0 ~ /"prerelease"[[:space:]]*:[[:space:]]*true/) next
+					if ($0 ~ /"draft"[[:space:]]*:[[:space:]]*true/) next
+					s = $0
+					sub(/.*"tag_name"[[:space:]]*:[[:space:]]*"/, "", s)
+					sub(/".*/, "", s)
+					if (s ~ /^desktop-v[0-9A-Za-z._-]+$/) { print s; exit }
+				  }')"
+			fi
+		fi
 		if ! printf '%s' "$latest_tag" | grep -Eq '^desktop-v[0-9A-Za-z._-]+$'; then
 			return 1
 		fi
@@ -891,7 +1077,11 @@ try_resolve_manifest_from_source() {
 	else
 		manifest_url="${GITHUB_BASE%/}/${RELEASE_REPO}/releases/latest/download/update-${TARGET}.json"
 	fi
-	info "2/3 获取最新发行版清单 ($manifest_url)"
+	if [ "${UI_LANG:-zh}" = "zh" ]; then
+		info "2/3 获取最新发行版清单 ($manifest_url)"
+	else
+		info "2/3 Fetching latest release manifest ($manifest_url)"
+	fi
 	manifest_json="$(fetch_text "$manifest_url" 2>/dev/null)" || return 1
 	VERSION="$(parse_json_string "version" "$manifest_json")"
 	ARCHIVE_URL="$(parse_json_string "url" "$manifest_json")"
@@ -904,13 +1094,21 @@ try_resolve_manifest_from_source() {
 	expected_archive_url="${GITHUB_BASE%/}/${RELEASE_REPO}/releases/download/desktop-v${VERSION}/${SLUG}-${VERSION}-${TARGET}.tar.gz"
 	trusted_github_url="https://github.com/MokitaStark/reeve-releases/releases/download/desktop-v${VERSION}/${SLUG}-${VERSION}-${TARGET}.tar.gz"
 	if [ "$ARCHIVE_URL" != "$expected_archive_url" ] && [ "$ARCHIVE_URL" != "$trusted_github_url" ]; then
-		fail "更新清单中的安装包地址异常: ${ARCHIVE_URL}（期望 ${expected_archive_url}）"
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "更新清单中的安装包地址异常: ${ARCHIVE_URL}（期望 ${expected_archive_url}）"
+		else
+			fail "Unexpected archive URL in manifest: ${ARCHIVE_URL} (expected ${expected_archive_url})"
+		fi
 	fi
 	if [ "$active_source" = "gitee" ]; then
 		ARCHIVE_URL="$expected_archive_url"
 	fi
 	SOURCE="$active_source"
-	ok "最新版本: v${VERSION}（源: ${active_source}）"
+	if [ "${UI_LANG:-zh}" = "zh" ]; then
+		ok "最新版本: v${VERSION}（源: ${active_source}）"
+	else
+		ok "Latest version: v${VERSION} (source: ${active_source})"
+	fi
 	return 0
 }
 
@@ -921,22 +1119,71 @@ resolve_latest_manifest() {
 		if try_resolve_manifest_from_source "github"; then
 			return 0
 		fi
-		warn "GitHub 更新源暂不可达，自动切换为 Gitee 镜像源重试..."
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			warn "GitHub 更新源暂不可达，自动切换为 Gitee 镜像源重试..."
+		else
+			warn "GitHub release source is unreachable; falling back to Gitee mirror..."
+		fi
 		if try_resolve_manifest_from_source "gitee"; then
 			return 0
 		fi
-		fail "无法从 GitHub 或 Gitee 获取 $TARGET 的更新清单，请检查网络连接"
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "无法从 GitHub 或 Gitee 获取 $TARGET 的更新清单，请检查网络连接"
+		else
+			fail "Failed to fetch update manifest for $TARGET from GitHub or Gitee; please check your network connection"
+		fi
 		;;
 	"" | github)
-		try_resolve_manifest_from_source "github" || fail "无法获取 $TARGET 的更新清单，请检查网络连接"
+		if ! try_resolve_manifest_from_source "github"; then
+			if [ "${UI_LANG:-zh}" = "zh" ]; then
+				fail "无法获取 $TARGET 的更新清单，请检查网络连接"
+			else
+				fail "Failed to fetch update manifest for $TARGET; please check your network connection"
+			fi
+		fi
 		;;
 	gitee)
-		try_resolve_manifest_from_source "gitee" || fail "无法从 Gitee 镜像源获取 $TARGET 的更新清单，请检查网络连接或仓库公开状态"
+		if ! try_resolve_manifest_from_source "gitee"; then
+			if [ "${UI_LANG:-zh}" = "zh" ]; then
+				fail "无法从 Gitee 镜像源获取 $TARGET 的更新清单，请检查网络连接或仓库公开状态"
+			else
+				fail "Failed to fetch update manifest for $TARGET from Gitee mirror; please check your network connection"
+			fi
+		fi
 		;;
 	*)
-		fail "不支持的下载源: $SOURCE（可选值: auto, github, gitee）"
+		if [ "${UI_LANG:-zh}" = "zh" ]; then
+			fail "不支持的下载源: $SOURCE（可选值: auto, github, gitee）"
+		else
+			fail "Unsupported download source: $SOURCE (expected: auto, github, gitee)"
+		fi
 		;;
 	esac
+}
+
+# Returns 0 if entry_path is a symlink pointing inside Reeve.app or a legacy `open -a '.../Reeve.app'` wrapper script.
+# Never returns 0 for a standalone Reeve CLI binary installed via install-cli.sh / Homebrew.
+is_desktop_owned_bin_entry() {
+	entry_path="$1"
+	if [ -L "$entry_path" ]; then
+		link_target="$(readlink "$entry_path" 2>/dev/null || true)"
+		case "$link_target" in
+		*"/$BUNDLE" | *"/$BUNDLE/"* | "$BUNDLE" | "$BUNDLE/"*)
+			return 0
+			;;
+		esac
+		return 1
+	fi
+	if [ -f "$entry_path" ]; then
+		file_sz="$(wc -c <"$entry_path" 2>/dev/null | tr -d '[:space:]' || echo 99999)"
+		case "$file_sz" in
+		"" | *[!0-9]*) return 1 ;;
+		esac
+		if [ "$file_sz" -le 4096 ] && grep -Eq "open -a .*Reeve\.app" "$entry_path" 2>/dev/null; then
+			return 0
+		fi
+	fi
+	return 1
 }
 
 uninstall_reeve() {
@@ -948,18 +1195,35 @@ uninstall_reeve() {
 		for dir in "${INSTALL_DIR:-}" "/Applications" "$HOME/Applications"; do
 			if [ -n "$dir" ] && [ -d "$dir/$BUNDLE" ]; then
 				rm -rf "$dir/$BUNDLE"
-				ok "已移除 $dir/$BUNDLE"
+				ok "$(msg "已移除 $dir/$BUNDLE" "Removed $dir/$BUNDLE")"
 			fi
 		done
-		rm -f "$HOME/.local/bin/$SLUG"
-		ok "$APP_NAME 已卸载（个人配置与项目数据保留在 ~/Library/Application Support/Reeve）"
+		cli_bin="$HOME/.local/bin/$SLUG"
+		if is_desktop_owned_bin_entry "$cli_bin"; then
+			rm -f "$cli_bin"
+			ok "$(msg "已移除桌面随包命令软链 $cli_bin" "Removed desktop-managed command link $cli_bin")"
+		elif [ -e "$cli_bin" ] || [ -L "$cli_bin" ]; then
+			ok "$(msg "已保留用户独立安装的 CLI 二进制: $cli_bin" "Preserved standalone CLI binary: $cli_bin")"
+		fi
+		desktop_launcher="$HOME/.local/bin/${SLUG}-desktop"
+		if is_desktop_owned_bin_entry "$desktop_launcher"; then
+			rm -f "$desktop_launcher"
+			ok "$(msg "已移除 $desktop_launcher" "Removed $desktop_launcher")"
+		fi
+		ok "$(msg "$APP_NAME 已卸载（个人配置与项目数据保留在 ~/Library/Application Support/Reeve）" "$APP_NAME uninstalled (user settings and project data preserved in ~/Library/Application Support/Reeve)")"
 	else
 		app_dir="${INSTALL_DIR:-$HOME/.local/$SLUG.app}"
 		validate_install_dir "$app_dir"
 		data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
 		rm -rf "$app_dir"
-		rm -f "$HOME/.local/bin/$SLUG" "$data_home/applications/$SLUG.desktop"
-		ok "$APP_NAME 已卸载（个人配置与项目数据保留在 ~/.config/Reeve）"
+		if [ -L "$HOME/.local/bin/$SLUG" ]; then
+			link_target="$(readlink "$HOME/.local/bin/$SLUG" 2>/dev/null || true)"
+			case "$link_target" in
+			"$app_dir/"*) rm -f "$HOME/.local/bin/$SLUG" ;;
+			esac
+		fi
+		rm -f "$HOME/.local/bin/${SLUG}-desktop" "$data_home/applications/$SLUG.desktop"
+		ok "$(msg "$APP_NAME 已卸载（个人配置与项目数据保留在 ~/.config/Reeve）" "$APP_NAME uninstalled (user settings and project data preserved in ~/.config/Reeve)")"
 	fi
 }
 
@@ -981,15 +1245,15 @@ install_macos() {
 	trap 'rm -rf "$work_dir" "$staging_app"' EXIT INT TERM
 	archive_file="$work_dir/${SLUG}-${VERSION}-${TARGET}.tar.gz"
 
-	info "3/3 下载并安装 $APP_NAME v${VERSION} -> ${dest_root}/${BUNDLE}"
+	info "$(msg "3/3 下载并安装 $APP_NAME v${VERSION} -> ${dest_root}/${BUNDLE}" "3/3 Downloading and installing $APP_NAME v${VERSION} -> ${dest_root}/${BUNDLE}")"
 	fetch_file "$ARCHIVE_URL" "$archive_file"
 
 	if [ -n "$EXPECTED_SIZE" ]; then
 		actual_size="$(wc -c <"$archive_file" | tr -d '[:space:]')"
 		if [ "$actual_size" != "$EXPECTED_SIZE" ]; then
-			fail "安装包字节大小校验不匹配（期望 ${EXPECTED_SIZE}，实际 ${actual_size}）"
+			fail "$(msg "安装包字节大小校验不匹配（期望 ${EXPECTED_SIZE}，实际 ${actual_size}）" "Archive byte size mismatch (expected ${EXPECTED_SIZE}, got ${actual_size})")"
 		fi
-		ok "安装包字节长度校验通过 (${actual_size} 字节)"
+		ok "$(msg "安装包字节长度校验通过 (${actual_size} 字节)" "Archive byte length verified (${actual_size} bytes)")"
 	fi
 
 	verify_archive_signature "$archive_file" "$SIGNATURE" "$UPDATE_PUBLIC_KEY"
@@ -998,10 +1262,9 @@ install_macos() {
 	tar -xzf "$archive_file" -C "$work_dir"
 	verify_extracted_symlinks "$work_dir"
 	if [ ! -d "$work_dir/$BUNDLE" ]; then
-		fail "归档中未找到 $BUNDLE"
+		fail "$(msg "归档中未找到 $BUNDLE" "Bundle $BUNDLE not found in archive")"
 	fi
 
-	# 清除 macOS 下载隔离扩展属性，确保下载后可直接双击或命令行打开
 	xattr -dr com.apple.quarantine "$work_dir/$BUNDLE" 2>/dev/null || true
 
 	target_app="${dest_root}/${BUNDLE}"
@@ -1016,23 +1279,43 @@ install_macos() {
 		if [ -d "$backup_app" ]; then
 			mv "$backup_app" "$target_app" || true
 		fi
-		fail "写入安装目录失败: $target_app"
+		fail "$(msg "写入安装目录失败: $target_app" "Failed to move bundle into install directory: $target_app")"
 	fi
-	ok "已安装应用至: $target_app"
+	ok "$(msg "已安装应用至: $target_app" "Installed application bundle: $target_app")"
 
-	# 注册命令行快捷启动入口 ~/.local/bin/reeve
+	# `reeve` belongs exclusively to the flagship CLI; link bundled reeve-cli when no standalone CLI exists,
+	# and expose `reeve-desktop` to launch Reeve.app from the terminal.
 	if mkdir -p "$HOME/.local/bin" 2>/dev/null; then
-		cat >"$HOME/.local/bin/$SLUG" <<EOF
+		bundled_cli="${target_app}/Contents/Resources/bin/reeve-cli"
+		cli_bin="$HOME/.local/bin/$SLUG"
+		if [ -f "$bundled_cli" ]; then
+			chmod +x "$bundled_cli" 2>/dev/null || true
+			if { [ ! -e "$cli_bin" ] && [ ! -L "$cli_bin" ]; } || is_desktop_owned_bin_entry "$cli_bin"; then
+				ln -sf "$bundled_cli" "$cli_bin"
+				ok "$(msg "已链接随包旗舰 CLI: ~/.local/bin/$SLUG -> $bundled_cli" "Linked bundled flagship CLI: ~/.local/bin/$SLUG -> $bundled_cli")"
+			else
+				ok "$(msg "检测到已有独立安装的 ~/.local/bin/$SLUG，已保留不变" "Detected existing standalone ~/.local/bin/$SLUG; left untouched")"
+			fi
+		fi
+
+		desktop_launcher="$HOME/.local/bin/${SLUG}-desktop"
+		if { [ ! -e "$desktop_launcher" ] && [ ! -L "$desktop_launcher" ]; } || is_desktop_owned_bin_entry "$desktop_launcher"; then
+			cat >"$desktop_launcher" <<EOF
 #!/bin/sh
 exec open -a '$target_app' "\$@"
 EOF
-		chmod +x "$HOME/.local/bin/$SLUG"
-		ok "已创建命令行启动入口: ~/.local/bin/$SLUG"
+			chmod +x "$desktop_launcher"
+			ok "$(msg "已创建桌面端启动命令: ~/.local/bin/${SLUG}-desktop" "Created desktop launcher command: ~/.local/bin/${SLUG}-desktop")"
+		fi
 	fi
 
-	printf '\n\033[1;32m🎉 %s v%s 安装完成，现在可以直接使用！\033[0m\n' "$APP_NAME" "$VERSION"
+	if is_zh; then
+		printf '\n\033[1;32m🎉 %s v%s 安装完成，现在可以直接使用！\033[0m\n' "$APP_NAME" "$VERSION"
+	else
+		printf '\n\033[1;32m🎉 %s v%s installed successfully!\033[0m\n' "$APP_NAME" "$VERSION"
+	fi
 	if [ -z "$NO_OPEN" ]; then
-		info "正在启动 $APP_NAME..."
+		info "$(msg "正在启动 $APP_NAME..." "Launching $APP_NAME...")"
 		open "$target_app" || true
 	fi
 }
@@ -1050,15 +1333,15 @@ install_linux() {
 	trap 'rm -rf "$work_dir" "$staging_dir"' EXIT INT TERM
 	archive_file="$work_dir/${SLUG}-${VERSION}-${TARGET}.tar.gz"
 
-	info "3/3 下载并安装 $APP_NAME v${VERSION} -> $app_dir"
+	info "$(msg "3/3 下载并安装 $APP_NAME v${VERSION} -> $app_dir" "3/3 Downloading and installing $APP_NAME v${VERSION} -> $app_dir")"
 	fetch_file "$ARCHIVE_URL" "$archive_file"
 
 	if [ -n "$EXPECTED_SIZE" ]; then
 		actual_size="$(wc -c <"$archive_file" | tr -d '[:space:]')"
 		if [ "$actual_size" != "$EXPECTED_SIZE" ]; then
-			fail "安装包字节大小校验不匹配（期望 ${EXPECTED_SIZE}，实际 ${actual_size}）"
+			fail "$(msg "安装包字节大小校验不匹配（期望 ${EXPECTED_SIZE}，实际 ${actual_size}）" "Archive byte size mismatch (expected ${EXPECTED_SIZE}, got ${actual_size})")"
 		fi
-		ok "安装包字节长度校验通过 (${actual_size} 字节)"
+		ok "$(msg "安装包字节长度校验通过 (${actual_size} 字节)" "Archive byte length verified (${actual_size} bytes)")"
 	fi
 
 	verify_archive_signature "$archive_file" "$SIGNATURE" "$UPDATE_PUBLIC_KEY"
@@ -1070,6 +1353,9 @@ install_linux() {
 	chmod +x "$staging_dir/$SLUG" 2>/dev/null || true
 	if [ -f "$staging_dir/resources/bin/reeve" ]; then
 		chmod +x "$staging_dir/resources/bin/reeve" 2>/dev/null || true
+	fi
+	if [ -f "$staging_dir/resources/bin/reeve-cli" ]; then
+		chmod +x "$staging_dir/resources/bin/reeve-cli" 2>/dev/null || true
 	fi
 
 	mkdir -p "$(dirname "$app_dir")" "$bin_dir" "$data_home/applications"
@@ -1083,38 +1369,52 @@ install_linux() {
 		if [ -e "$backup_dir" ]; then
 			mv "$backup_dir" "$app_dir" || true
 		fi
-		fail "写入安装目录失败: $app_dir"
+		fail "$(msg "写入安装目录失败: $app_dir" "Failed to move bundle into install directory: $app_dir")"
 	fi
-	ln -sf "$app_dir/$SLUG" "$bin_dir/$SLUG"
-	ok "已安装应用目录: $app_dir"
-	ok "已创建命令行启动入口: $bin_dir/$SLUG"
+	ok "$(msg "已安装应用目录: $app_dir" "Installed application directory: $app_dir")"
+
+	ln -sf "$app_dir/$SLUG" "$bin_dir/${SLUG}-desktop"
+	if [ -f "$app_dir/resources/bin/reeve-cli" ]; then
+		if [ ! -e "$bin_dir/$SLUG" ] && [ ! -L "$bin_dir/$SLUG" ]; then
+			ln -sf "$app_dir/resources/bin/reeve-cli" "$bin_dir/$SLUG"
+			ok "$(msg "已链接随包旗舰 CLI: $bin_dir/$SLUG" "Linked bundled flagship CLI: $bin_dir/$SLUG")"
+		fi
+	elif [ ! -e "$bin_dir/$SLUG" ] && [ ! -L "$bin_dir/$SLUG" ]; then
+		ln -sf "$app_dir/$SLUG" "$bin_dir/$SLUG"
+	fi
+	ok "$(msg "已创建桌面端启动入口: $bin_dir/${SLUG}-desktop" "Created desktop launcher command: $bin_dir/${SLUG}-desktop")"
 
 	icon_path="$app_dir/$SLUG.png"
 	cat >"$desktop_file" <<EOF
 [Desktop Entry]
 Type=Application
 Name=$APP_NAME
-Comment=原生多智能体工程与个人工作台
+Comment=Native Multi-Agent Engineering & Personal Workbench
+Comment[zh_CN]=原生多智能体工程与个人工作台
 Exec="$app_dir/$SLUG" %U
 Icon=$icon_path
 Terminal=false
 Categories=Development;IDE;Utility;
 StartupWMClass=$SLUG
 EOF
-	ok "已注册桌面应用菜单: $desktop_file"
+	ok "$(msg "已注册桌面应用菜单: $desktop_file" "Registered desktop entry: $desktop_file")"
 
 	case ":${PATH:-}:" in
 	*":$bin_dir:"*) ;;
-	*) warn "请将 $bin_dir 加入 PATH，或直接运行 $app_dir/$SLUG 启动" ;;
+	*) warn "$(msg "请将 $bin_dir 加入 PATH，或直接运行 $app_dir/$SLUG 启动" "Add $bin_dir to your PATH, or launch directly via $app_dir/$SLUG")" ;;
 	esac
 
-	printf '\n\033[1;32m🎉 %s v%s 安装完成，现在可以直接运行 `reeve` 或从桌面菜单启动！\033[0m\n' "$APP_NAME" "$VERSION"
+	if is_zh; then
+		printf '\n\033[1;32m🎉 %s v%s 安装完成，可从桌面菜单或运行 `%s-desktop` 启动桌面端（`%s` 为旗舰 CLI）！\033[0m\n' "$APP_NAME" "$VERSION" "$SLUG" "$SLUG"
+	else
+		printf '\n\033[1;32m🎉 %s v%s installed! Launch the GUI from your desktop menu or `%s-desktop` (`%s` runs the flagship CLI).\033[0m\n' "$APP_NAME" "$VERSION" "$SLUG" "$SLUG"
+	fi
 }
 
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--source)
-		[ $# -ge 2 ] || fail "--source 缺少参数（可选值: github, gitee）"
+		[ $# -ge 2 ] || fail "$(msg '--source 缺少参数（可选值: auto, github, gitee）' '--source requires an argument (auto, github, or gitee)')"
 		SOURCE="$2"
 		shift
 		;;
@@ -1138,7 +1438,7 @@ while [ $# -gt 0 ]; do
 		exit 0
 		;;
 	*)
-		fail "未知参数: $1（使用 --help 查看帮助）"
+		fail "$(msg "未知参数: $1（使用 --help 查看帮助）" "Unknown option: $1 (run with --help for usage)")"
 		;;
 	esac
 	shift
@@ -1153,7 +1453,7 @@ detect_platform
 check_environment
 
 if [ "$CHECK_ONLY" = "1" ]; then
-	info "环境检测完成（--check-only 模式未执行安装）"
+	info "$(msg '环境检测完成（--check-only 模式未执行安装）' 'Environment check complete (--check-only mode; skipping installation)')"
 	exit 0
 fi
 

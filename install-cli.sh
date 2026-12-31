@@ -1,15 +1,15 @@
 #!/bin/sh
-# Reeve CLI 独立一键安装脚本 (macOS / Linux，支持 arm64 与 amd64)
+# Reeve CLI Standalone One-Line Installer (macOS / Linux, arm64 & amd64)
 #
-# 一键安装最新版 Reeve CLI（自动随包安装 reeve-server 本地后台内核，零桌面依赖）：
+# Install latest Reeve CLI (bundles reeve-server local daemon, zero desktop dependency):
 #   curl -fsSL https://github.com/MokitaStark/reeve-releases/raw/main/install-cli.sh | sh
-#   （自动优先 GitHub，失败后自动回退 Gitee）：
+#   (Auto fallback from GitHub to Gitee):
 #   curl -fsSL https://gitee.com/mokitaCheng/reeve-releases/raw/main/install-cli.sh | REEVE_SOURCE=auto sh
 #
-# 指定版本或安装目录：
+# Specify version or install directory:
 #   curl -fsSL https://github.com/MokitaStark/reeve-releases/raw/main/install-cli.sh | sh -s -- --version 0.1.063 --bin-dir ~/.local/bin
 #
-# 卸载 CLI（保留 $REEVE_HOME 与 ~/.config/reeve 用户数据）：
+# Uninstall CLI (preserves $REEVE_HOME and ~/.config/reeve user data):
 #   curl -fsSL https://github.com/MokitaStark/reeve-releases/raw/main/install-cli.sh | sh -s -- --uninstall
 
 set -eu
@@ -25,8 +25,27 @@ CUSTOM_DL_BASE="${REEVE_CLI_DOWNLOAD_BASE:-}"
 GITHUB_REPO="MokitaStark/reeve-releases"
 GITEE_REPO="mokitaCheng/reeve-releases"
 
+RAW_UI_LANG="${REEVE_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}"
+case "$RAW_UI_LANG" in
+zh* | ZH*) UI_LANG="zh" ;;
+*) UI_LANG="en" ;;
+esac
+
+is_zh() {
+	[ "$UI_LANG" = "zh" ]
+}
+
+msg() {
+	if is_zh; then
+		printf '%s' "$1"
+	else
+		printf '%s' "$2"
+	fi
+}
+
 usage() {
-	cat <<'EOF'
+	if is_zh; then
+		cat <<'EOF'
 用法: sh install-cli.sh [选项]
 
 说明:
@@ -44,9 +63,34 @@ usage() {
 
 环境变量:
   REEVE_SOURCE=auto|github|gitee  指定下载源
+  REEVE_LANG=en|zh-CN             覆盖安装脚本输出语言（默认跟随终端 locale）
   REEVE_CLI_VERSION=<VER>         同 --version
   REEVE_CLI_BIN_DIR=<DIR>         同 --bin-dir
 EOF
+	else
+		cat <<'EOF'
+Usage: sh install-cli.sh [options]
+
+Description:
+  Installs the standalone Reeve CLI (reeve) and its companion local daemon (reeve-server).
+  Designed for headless servers, SSH sessions, Linux arm64/amd64, and macOS terminal users.
+  For the Reeve Desktop GUI client, use install.sh; for Reeve Station, use scripts/install-station.sh.
+
+Options:
+  --source <SRC>     Download source: auto (default, GitHub first then Gitee) | github | gitee
+  --version <VER>    Specific CLI version (e.g. 0.1.063; defaults to latest non-draft cli-v* release)
+  --bin-dir <DIR>    Installation directory (default: ~/.local/bin)
+  --dry-run          Detect platform, resolve version, and print plan without modifying files
+  --uninstall        Remove installed reeve and reeve-server binaries (preserves user data)
+  -h, --help         Show this help message
+
+Environment variables:
+  REEVE_SOURCE=auto|github|gitee  Download source
+  REEVE_LANG=en|zh-CN             Override installer output language (auto-detected by default)
+  REEVE_CLI_VERSION=<VER>         Same as --version
+  REEVE_CLI_BIN_DIR=<DIR>         Same as --bin-dir
+EOF
+	fi
 }
 
 info() {
@@ -62,7 +106,7 @@ warn() {
 }
 
 fail() {
-	printf '\033[1;31m错误:\033[0m %s\n' "$*" >&2
+	printf '\033[1;31m%s:\033[0m %s\n' "$(msg '错误' 'Error')" "$*" >&2
 	exit 1
 }
 
@@ -85,7 +129,7 @@ detect_platform() {
 				ARCH="amd64"
 			fi
 			;;
-		*) fail "不支持的 macOS 架构: $arch_name" ;;
+		*) fail "$(msg "不支持的 macOS 架构: $arch_name" "Unsupported macOS architecture: $arch_name")" ;;
 		esac
 		;;
 	Linux)
@@ -93,11 +137,11 @@ detect_platform() {
 		case "$arch_name" in
 		x86_64 | amd64) ARCH="amd64" ;;
 		aarch64 | arm64) ARCH="arm64" ;;
-		*) fail "不支持的 Linux 架构: $arch_name" ;;
+		*) fail "$(msg "不支持的 Linux 架构: $arch_name" "Unsupported Linux architecture: $arch_name")" ;;
 		esac
 		;;
 	*)
-		fail "当前脚本仅支持 macOS 与 Linux（Windows 请使用 install-cli.ps1）"
+		fail "$(msg '当前脚本仅支持 macOS 与 Linux（Windows 请使用 install-cli.ps1）' 'This script supports macOS and Linux only (on Windows, run install-cli.ps1 in PowerShell)')"
 		;;
 	esac
 	TARGET="${OS}-${ARCH}"
@@ -109,7 +153,7 @@ validate_version() {
 	ver="${ver#v}"
 	ver="${ver#cli-v}"
 	if ! printf '%s' "$ver" | grep -Eq '^[0-9]+(\.[0-9]+){1,3}(-[0-9A-Za-z._-]+)?$'; then
-		fail "无效的版本号格式: $1"
+		fail "$(msg "无效的版本号格式: $1" "Invalid version format: $1")"
 	fi
 	printf '%s' "$ver"
 }
@@ -138,7 +182,7 @@ fetch_text() {
 			;;
 		esac
 	else
-		fail "未检测到 curl 或 wget，请先安装其中之一"
+		fail "$(msg '未检测到 curl 或 wget，请先安装其中之一' 'Neither curl nor wget was found; please install one of them first')"
 	fi
 }
 
@@ -164,7 +208,7 @@ fetch_file() {
 			;;
 		esac
 	else
-		fail "未检测到 curl 或 wget，请先安装其中之一"
+		fail "$(msg '未检测到 curl 或 wget，请先安装其中之一' 'Neither curl nor wget was found; please install one of them first')"
 	fi
 }
 
@@ -177,7 +221,7 @@ compute_sha256() {
 	elif has_cmd openssl; then
 		openssl dgst -sha256 "$file" | awk '{print tolower($NF)}'
 	else
-		fail "未检测到 sha256sum / shasum / openssl，出于安全已拒绝跳过校验"
+		fail "$(msg '未检测到 sha256sum / shasum / openssl，出于安全已拒绝跳过校验' 'Neither sha256sum, shasum, nor openssl was found; refusing to skip checksum verification')"
 	fi
 }
 
@@ -236,6 +280,7 @@ EOF
 
 verify_tar_safety() {
 	archive_file="$1"
+	unsafe_msg="$(msg '安装包在解压前检测到危险路径、硬链接或符号链接成员' 'Unsafe path, hardlink, or symlink detected in archive before extraction')"
 	if has_cmd python3; then
 		python3 -c '
 import posixpath, sys, tarfile
@@ -251,7 +296,7 @@ with tarfile.open(sys.argv[1], "r:*") as tf:
         if norm == ".." or norm.startswith("../"):
             sys.stderr.write(f"path traversal rejected: {m.name}\n")
             sys.exit(1)
-' "$archive_file" || fail "安装包在解压前检测到危险路径、硬链接或符号链接成员"
+' "$archive_file" || fail "$unsafe_msg"
 	else
 		tar -tvzf "$archive_file" | awk '
 			substr($1, 1, 1) == "h" || substr($1, 1, 1) == "l" { exit 1 }
@@ -259,7 +304,7 @@ with tarfile.open(sys.argv[1], "r:*") as tf:
 				p = $NF
 				if (p ~ /^\// || p ~ /(^|\/)\.\.(\/|$)/) exit 1
 			}
-		' || fail "安装包在解压前检测到危险路径、硬链接或符号链接成员"
+		' || fail "$unsafe_msg"
 	fi
 }
 
@@ -279,7 +324,7 @@ try_resolve_source() {
 		api_url="${api_base%/}/api/v5/repos/${repo}/releases?per_page=30"
 		;;
 	*)
-		fail "不支持的下载源: $src（可选: auto, github, gitee）"
+		fail "$(msg "不支持的下载源: $src（可选: auto, github, gitee）" "Unsupported download source: $src (expected: auto, github, gitee)")"
 		;;
 	esac
 
@@ -307,20 +352,20 @@ resolve_release() {
 		if try_resolve_source "github"; then
 			return 0
 		fi
-		warn "GitHub 发布源暂不可达或未找到 cli-v* 版本，尝试回退 Gitee 源..."
+		warn "$(msg 'GitHub 发布源暂不可达或未找到 cli-v* 版本，尝试回退 Gitee 源...' 'GitHub release source is unreachable or no cli-v* tag was found; falling back to Gitee...')"
 		if try_resolve_source "gitee"; then
 			return 0
 		fi
-		fail "无法从 GitHub 或 Gitee 解析 Reeve CLI 发布版本（标签 cli-v*）"
+		fail "$(msg '无法从 GitHub 或 Gitee 解析 Reeve CLI 发布版本（标签 cli-v*）' 'Failed to resolve Reeve CLI release (tag cli-v*) from GitHub or Gitee')"
 		;;
 	github)
-		try_resolve_source "github" || fail "无法从 GitHub 解析 Reeve CLI 发布版本（标签 cli-v*）"
+		try_resolve_source "github" || fail "$(msg '无法从 GitHub 解析 Reeve CLI 发布版本（标签 cli-v*）' 'Failed to resolve Reeve CLI release (tag cli-v*) from GitHub')"
 		;;
 	gitee)
-		try_resolve_source "gitee" || fail "无法从 Gitee 解析 Reeve CLI 发布版本（标签 cli-v*）"
+		try_resolve_source "gitee" || fail "$(msg '无法从 Gitee 解析 Reeve CLI 发布版本（标签 cli-v*）' 'Failed to resolve Reeve CLI release (tag cli-v*) from Gitee')"
 		;;
 	*)
-		fail "不支持的下载源: $SOURCE（可选: auto, github, gitee）"
+		fail "$(msg "不支持的下载源: $SOURCE（可选: auto, github, gitee）" "Unsupported download source: $SOURCE (expected: auto, github, gitee)")"
 		;;
 	esac
 }
@@ -343,21 +388,21 @@ uninstall_cli() {
 		target="${BIN_DIR}/${name}"
 		if [ -e "$target" ] || [ -L "$target" ]; then
 			rm -f "$target"
-			ok "已移除 $target"
+			ok "$(msg "已移除 $target" "Removed $target")"
 			removed=1
 		fi
 	done
 	if [ "$removed" -eq 0 ]; then
-		info "在 $BIN_DIR 中未发现已安装的 reeve / reeve-server"
+		info "$(msg "在 $BIN_DIR 中未发现已安装的 reeve / reeve-server" "No installed reeve or reeve-server found in $BIN_DIR")"
 	else
-		ok "Reeve CLI 已卸载（用户配置与会话数据仍保留在 ~/.config/reeve 与 \$REEVE_HOME）"
+		ok "$(msg 'Reeve CLI 已卸载（用户配置与会话数据仍保留在 ~/.config/reeve 与 $REEVE_HOME）' 'Reeve CLI uninstalled (user settings and session data preserved in ~/.config/reeve and $REEVE_HOME)')"
 	fi
 }
 
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--source)
-		[ $# -ge 2 ] || fail "--source 缺少参数（可选: auto, github, gitee）"
+		[ $# -ge 2 ] || fail "$(msg '--source 缺少参数（可选: auto, github, gitee）' '--source requires an argument (auto, github, or gitee)')"
 		SOURCE="$2"
 		shift
 		;;
@@ -365,7 +410,7 @@ while [ $# -gt 0 ]; do
 		SOURCE="${1#--source=}"
 		;;
 	--version)
-		[ $# -ge 2 ] || fail "--version 缺少版本号参数"
+		[ $# -ge 2 ] || fail "$(msg '--version 缺少版本号参数' '--version requires a version string')"
 		TARGET_VERSION="$2"
 		shift
 		;;
@@ -373,7 +418,7 @@ while [ $# -gt 0 ]; do
 		TARGET_VERSION="${1#--version=}"
 		;;
 	--bin-dir)
-		[ $# -ge 2 ] || fail "--bin-dir 缺少目录参数"
+		[ $# -ge 2 ] || fail "$(msg '--bin-dir 缺少目录参数' '--bin-dir requires a directory path')"
 		BIN_DIR="$2"
 		shift
 		;;
@@ -391,7 +436,7 @@ while [ $# -gt 0 ]; do
 		exit 0
 		;;
 	*)
-		fail "未知参数: $1（使用 --help 查看帮助）"
+		fail "$(msg "未知参数: $1（使用 --help 查看帮助）" "Unknown option: $1 (run with --help for usage)")"
 		;;
 	esac
 	shift
@@ -403,13 +448,13 @@ if [ "$UNINSTALL" -eq 1 ]; then
 fi
 
 detect_platform
-info "1/3 解析 Reeve CLI 最新发行版 (${TARGET})"
+info "$(msg "1/3 解析 Reeve CLI 最新发行版 (${TARGET})" "1/3 Resolving latest Reeve CLI release (${TARGET})")"
 resolve_release
-ok "目标版本: ${RESOLVED_TAG}（源: ${ACTIVE_SOURCE}）"
-ok "归档地址: ${ARCHIVE_URL}"
+ok "$(msg "目标版本: ${RESOLVED_TAG}（源: ${ACTIVE_SOURCE}）" "Target version: ${RESOLVED_TAG} (source: ${ACTIVE_SOURCE})")"
+ok "$(msg "归档地址: ${ARCHIVE_URL}" "Archive URL: ${ARCHIVE_URL}")"
 
 if [ "$DRY_RUN" -eq 1 ]; then
-	info "预演模式（--dry-run）：计划安装至 ${BIN_DIR}/reeve（及随包 reeve-server），未修改系统文件"
+	info "$(msg "预演模式（--dry-run）：计划安装至 ${BIN_DIR}/reeve（及随包 reeve-server），未修改系统文件" "Dry-run mode (--dry-run): would install to ${BIN_DIR}/reeve (with companion reeve-server); no files modified")"
 	exit 0
 fi
 
@@ -419,44 +464,51 @@ archive_path="${work_dir}/${ASSET_NAME}"
 sums_path="${work_dir}/checksums.txt"
 stage_dir="${work_dir}/extract"
 
-info "2/3 下载并校验 SHA-256 完整性"
+info "$(msg '2/3 下载并校验 SHA-256 完整性' '2/3 Downloading and verifying SHA-256 checksum')"
 fetch_file "$CHECKSUMS_URL" "$sums_path"
 expected_sha="$(lookup_checksum "$sums_path" "$ASSET_NAME")"
-[ -n "$expected_sha" ] || fail "checksums.txt 中未包含 ${ASSET_NAME} 的有效 SHA-256 摘要，已中止安装"
+[ -n "$expected_sha" ] || fail "$(msg "checksums.txt 中未包含 ${ASSET_NAME} 的有效 SHA-256 摘要，已中止安装" "checksums.txt does not contain a valid SHA-256 entry for ${ASSET_NAME}; aborting installation")"
 
 fetch_file "$ARCHIVE_URL" "$archive_path"
 actual_sha="$(compute_sha256 "$archive_path")"
 if [ "$actual_sha" != "$expected_sha" ]; then
-	fail "SHA-256 校验失败（期望 ${expected_sha}，实际 ${actual_sha}），已拒绝安装"
+	fail "$(msg "SHA-256 校验失败（期望 ${expected_sha}，实际 ${actual_sha}），已拒绝安装" "SHA-256 verification failed (expected ${expected_sha}, got ${actual_sha}); aborting installation")"
 fi
-ok "SHA-256 校验通过 (${actual_sha})"
+ok "$(msg "SHA-256 校验通过 (${actual_sha})" "SHA-256 verified (${actual_sha})")"
 
 verify_tar_safety "$archive_path"
 mkdir -p "$stage_dir" "$BIN_DIR"
 tar -xzf "$archive_path" -C "$stage_dir"
 
-[ -f "${stage_dir}/reeve" ] || fail "压缩包内未找到可执行文件 reeve"
+[ -f "${stage_dir}/reeve" ] || fail "$(msg '压缩包内未找到可执行文件 reeve' 'Executable reeve not found inside archive')"
 
-info "3/3 安装可执行文件至 ${BIN_DIR}"
+info "$(msg "3/3 安装可执行文件至 ${BIN_DIR}" "3/3 Installing binaries to ${BIN_DIR}")"
 atomic_install_bin "${stage_dir}/reeve" "${BIN_DIR}/reeve"
-ok "已安装 ${BIN_DIR}/reeve"
+ok "$(msg "已安装 ${BIN_DIR}/reeve" "Installed ${BIN_DIR}/reeve")"
 
 if [ -f "${stage_dir}/reeve-server" ]; then
 	atomic_install_bin "${stage_dir}/reeve-server" "${BIN_DIR}/reeve-server"
-	ok "已安装伴随本地后台内核 ${BIN_DIR}/reeve-server"
+	ok "$(msg "已安装伴随本地后台内核 ${BIN_DIR}/reeve-server" "Installed companion local daemon ${BIN_DIR}/reeve-server")"
 else
-	warn "当前归档未包含 reeve-server（如为旧版本），纯本机离线模式请搭配 --remote 或桌面后台使用"
+	warn "$(msg '当前归档未包含 reeve-server（如为旧版本），纯本机离线模式请搭配 --remote 或桌面后台使用' 'Archive does not include reeve-server; use --remote or an active desktop daemon for local runs')"
 fi
 
 case ":${PATH:-}:" in
 *":${BIN_DIR}:"*) ;;
 *)
-	warn "目录 ${BIN_DIR} 尚未加入 PATH，请将下面这行追加到 ~/.zshrc 或 ~/.bashrc："
+	warn "$(msg "目录 ${BIN_DIR} 尚未加入 PATH，请将下面这行追加到 ~/.zshrc 或 ~/.bashrc：" "Directory ${BIN_DIR} is not in your PATH yet. Add the following line to ~/.zshrc or ~/.bashrc:")"
 	printf '    export PATH="%s:$PATH"\n' "$BIN_DIR" >&2
 	;;
 esac
 
-printf '\n\033[1;32m🎉 Reeve CLI %s 安装完成！\033[0m\n' "${RESOLVED_TAG}"
-printf '   • 首次启动 4 步引导（语言 / 主题 / 模型 / 安全）：reeve\n'
-printf '   • 一键探测并导入环境变量 API Key：reeve setup --detect-env\n'
-printf '   • OAuth 登录订阅账号：reeve login [chatgpt|copilot|opencode|kimi|qwen]\n'
+if is_zh; then
+	printf '\n\033[1;32m🎉 Reeve CLI %s 安装完成！\033[0m\n' "${RESOLVED_TAG}"
+	printf '   • 首次启动 4 步引导（语言 / 主题 / 模型 / 安全）：reeve\n'
+	printf '   • 一键探测并导入环境变量 API Key：reeve setup --detect-env\n'
+	printf '   • OAuth 登录订阅账号：reeve login [chatgpt|copilot|opencode|kimi|qwen]\n'
+else
+	printf '\n\033[1;32m🎉 Reeve CLI %s installed successfully!\033[0m\n' "${RESOLVED_TAG}"
+	printf '   • Launch 4-step interactive setup (language / theme / model / safety): reeve\n'
+	printf '   • Auto-detect and import API keys from environment: reeve setup --detect-env\n'
+	printf '   • Sign in via OAuth subscription: reeve login [chatgpt|copilot|opencode|kimi|qwen]\n'
+fi

@@ -163,6 +163,16 @@ console.log("主题清单校验通过:", m.id, "共", m.themes.length, "套主�
 **在 Reeve 中安装启用**：
 打开 Reeve 桌面端 **「设置 → 主题 → 主题插件 → 导入主题插件」**，选择该目录或 `reeve.plugin.json` 文件即可一键导入并立即切换预览浅色/深色渐变效果。
 
-## 5. 工作台表面材质与全量面板清单
+## 5. 工作台 L0–L4 表面材质与令牌映射指南
 
-工作台所有面板按 L0（画布）→ L1（真实 Alpha 滚动边缘遮罩）→ L2（对话流 Liquid Glass 浮层）→ L3（侧栏/弹窗 Frosted Glass）→ L4（内容与语义层）分级映射上述 20 个令牌。编写或微调主题插件时，请同步核对源码仓库 `docs/43-工作台视觉材质与主题规范.md` 中的全量面板清单（尤其关注 `surface` 透明度对 L2 Liquid Glass 卡片与输入台的影响）。
+Reeve 工作台所有面板按 5 层光学表面分级映射上述 20 个调色板令牌，微调配色时请重点核对各层透明度与对比度：
+
+| 表面层级 | 覆盖界面区域 | 主要消费令牌与调色建议 |
+| --- | --- | --- |
+| **L0 · 底层画布** | 主窗口底板、右侧工具区底景、空白欢迎页 | `background`（6 位不透明底色）、`gradientFrom` → `gradientTo` 线性渐变、`ambientGlow` / `ambientGlowSecondary`（推荐 8 位低 Alpha 光晕如 `#14B8A62B`） |
+| **L1 · 边缘过渡与滚动遮罩** | 顶栏与长对话滚动边缘柔和渐变 | 由宿主基于 `background` 自动派生真实 Alpha 渐变遮罩，确保 `background` 与 `gradientFrom` 色相自然衔接 |
+| **L2 · Liquid Glass 浮层** | 对话消息卡片、底部悬浮输入台、右侧面板卡片 | `surface`（强烈推荐 8 位半透明色如浅色 `#FFFFFFD9`、深色 `#102421E0`）、`surfaceHover`、`surfacePressed`、`border` |
+| **L3 · Frosted Glass 侧栏与弹窗** | 全高悬浮侧边栏、设置弹窗、命令面板、菜单气泡 | 复用 `surface` / `surfaceHover` / `border` 与 `focus`（输入框焦点环柔化展示）、`selection`（须带低 Alpha 通道避免遮挡正文） |
+| **L4 · 正文与语义状态层** | 标题正文、主按钮、审批/执行/告警徽章 | `text`（与 `background` 及 `surface` 保持 WCAG AA ≥ 4.5:1 对比度）、`textMuted`、`accent` / `accentHover` / `accentPressed` / `accentText`、`success` / `warning` / `danger` |
+
+完成编写后，推荐使用官方 CLI 执行 `reeve plugin verify ./<theme-dir> --json` 进行同源校验。

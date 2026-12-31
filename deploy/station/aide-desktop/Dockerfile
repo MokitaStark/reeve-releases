@@ -62,7 +62,7 @@ RUN mv /tmp/aide-stage/agent.py /usr/local/bin/aide_agent.py \
 USER aide:aide
 WORKDIR /workspace
 
-EXPOSE 18799 9222
+EXPOSE 18799
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=15s --retries=3 \
     CMD curl -fsS http://127.0.0.1:18799/health >/dev/null || exit 1

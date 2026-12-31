@@ -1,26 +1,24 @@
 ---
 name: reeve-aide-avatar-dev
-description: 设计、开发、预览校验并交付 Reeve Aide Bot 原生与自定义半身像简笔画头像（内置 13 套十二生肖 + 猫咪、3 种单 Bot 固定画风质感、双姿态 8 态状态机与戳一戳交互）。当用户通过创造模式（/create）或本地开发新增自定义 Aide 形象（如企鹅、考拉、小熊、机器人等）、维护 Go 桌面端与 Web 端统一渲染管线、校验 3 种单 Bot 固定画风（清新彩绘 pastel / 极简线稿 ink / 深色护眼 night）或导出声明式形象包（kind 为 aide-avatar 的 reeve.plugin.json）时，务必使用此技能。
+description: 设计、开发、预览校验并交付 Reeve Aide Bot 自定义半身像简笔画头像扩展包（内置 13 套十二生肖 + 猫咪基准、3 种单 Bot 固定画风质感、双姿态 8 态状态机与戳一戳交互）。当用户通过创造模式（/create）或本地开发新增自定义 Aide 形象（如企鹅、考拉、小熊、机器人等）、校验 3 种单 Bot 固定画风（清新彩绘 pastel / 极简线稿 ink / 深色护眼 night）或导出声明式形象包（kind 为 aide-avatar 的 reeve.plugin.json）时，务必使用此技能。
 ---
 
 # Reeve Aide Bot 形象开发与自定义创作准则
 
-本准则同时覆盖 Reeve **已落地的 Go + Web 原生半身像头像引擎**，以及通过 **创造模式（`/create`）** 或本地插件包扩展自定义 Aide Bot 形象的完整规范。
+本准则覆盖通过 **创造模式（`/create`）** 或本地插件包为 Reeve 扩展自定义 Aide Bot 半身像形象（`kind: "aide-avatar"`）的完整规范与视觉验收标准。
 
-与 `reeve-theme-dev` 一致，外部自定义 Aide 形象包采用**纯声明式 JSON 视觉扩展（`kind: "aide-avatar"`）**——不执行任何外部脚本，单清单上限 `256 KiB`，严格启用 `DisallowUnknownFields()` 校验；角色骨架由参数化矢量层描述，自动挂载 Reeve 统一的双姿态 8 态动画与临界阻尼弹簧过渡引擎。
+与 `reeve-theme-dev` 一致，自定义 Aide 形象包采用**纯声明式 JSON 视觉扩展（`kind: "aide-avatar"`）**——完全不执行任何外部脚本，单清单上限 `256 KiB`，严格启用 `DisallowUnknownFields()` 字段白名单校验；角色骨架由参数化矢量层描述，导入后自动挂载 Reeve 桌面端与原生移动端统一的双姿态 8 态动画与临界阻尼弹簧过渡引擎。
 
 ---
 
-## 0. 已落地原生架构速查（共享 Go 引擎 + 桌面端 + 移动端 + 后端 + Web）
+## 0. 原生形象渲染契约速查
 
-| 层级 | 核心文件 | 职责 |
-| --- | --- | --- |
-| **共享协议** | `packages/protocol/project_work.go` | `Role` 字段 `avatarPreset`（13 套预设 ID）、`avatarStyle`（单 Bot 固定画风）、`avatarColor`、`avatarAccent` |
-| **后端校验与模板** | `apps/backend/internal/service/{workflows.go,models.go}`、`apps/backend/internal/httpapi/avatar_sync_test.go` | 校验 13 套预设 ID（非法返回 400）、规范化 `pastel`/`ink`/`night`（兼容旧值 `clay`/`plush`/`paper`/`oled_light`/`oled_dark`/`auto`）、内置默认 Aide 模板与 `role_updated` 实时广播 |
-| **Go 原生共享渲染引擎** | `packages/ui/aideavatar/{canvas2d.go,palette.go,presets.go,rig.go,draw_mascots.go,styles.go,render.go,avatar_test.go}` | 桌面端与移动端共用的零外部依赖 `mygo/ui.Painter` 矢量管线（13 形象 + 3 单 Bot 固定画风 + 8 态 + 950ms 戳一戳 + 离线 PNG 视觉验收测试） |
-| **桌面端接入与新建/编辑 UI** | `apps/desktop/internal/aide/avatar/alias.go`、`apps/desktop/internal/workbench/aideui/aide_contact_dialog.go` | 复导出 `reeve.local/ui/aideavatar`；13 形象实时缩略选择器 + **新建 Bot 时 3 画风固定选择，编辑已有 Bot 时锁定只读（`已固定 · ...`），严禁全局统一切换** |
-| **移动端原生接入** | `apps/ios/`（`packages/mobilecore/`） | 原生 SwiftUI 移动端通过 `packages/mobilecore` 同步角色头像预设与画风配置（原 MyGo `apps/mobile-native` 已退役移除） |
-| **Web 端 Canvas2D 同步引擎** | `apps/web/src/components/desktop/{botAvatarPresets.ts,botAvatarRenderer.ts,BotAvatar.tsx}` | 与 Go 端 1:1 对齐的 13 形象 + 3 单 Bot 固定画风 + 8 态 + 悬停眼神跟随 + 点击戳一戳 + `IntersectionObserver` 离屏 0 FPS 节能 |
+| 能力维度 | 宿主行为与协议约定 |
+| --- | --- |
+| **角色配置模型** | 每个 Aide 角色绑定 `avatarPreset`（内置预设或扩展角色 ID）、`avatarStyle`（单 Bot 固定画风：`pastel` / `ink` / `night`）及可选强调色 |
+| **单 Bot 固定画风** | 新建 Bot 时从 3 种画风中选定并固定，编辑已有 Bot 时保持只读锁定（`已固定 · ...`），不受全局明暗主题统一切换覆写 |
+| **跨端统一矢量渲染** | 桌面端与原生移动端（iOS / Android）共用归一化 `[-1, 1]` 纯矢量半身像骨骼管线，支持 8 态状态机、950ms 点击戳一戳弹性交互与离屏 0 FPS 节能 |
+| **权威离线校验** | 统一通过官方 CLI `reeve plugin verify <dir> --json` 校验清单结构、色值格式与安全边界 |
 
 ### 内置 13 套预设形象（十二生肖 + 猫咪）
 默认开箱即用，按十二生肖顺序 + 猫咪排列：
@@ -66,7 +64,7 @@ description: 设计、开发、预览校验并交付 Reeve Aide Bot 原生与自
    - **屏幕柔光层级**：屏幕柔和光晕必须画在桌面层（手蹄之前）且用短弧形收尾，严禁拉成直角矩形盖在角色脸颊或手蹄上。
 
 7. **色域与明度单位防踩坑**
-   - Go 端 `palette.go` 的 `HexToHSL` / `HSLToHex` 与 Web 端 `botAvatarPresets.ts` 均采用 **`h ∈ [0, 360)`、`s ∈ [0, 100]`、`l ∈ [0, 100]`** 百分制单位（而非 `0..1`），改写调色逻辑时切勿混用小数制。
+   - 宿主调色板换算统一采用 **`h ∈ [0, 360)`、`s ∈ [0, 100]`、`l ∈ [0, 100]`** 百分制 HSL 单位（而非 `0..1` 小数制），计算明暗衍生色值时切勿混用小数制，最终写入 JSON 清单的色值须统一输出为标准 `#RRGGBB` 或 `#RRGGBBAA` Hex 字符串。
 
 ---
 
@@ -357,27 +355,17 @@ console.log("Aide 形象清单校验通过:", m.id, "共", m.avatars.length, "�
 ' ./.reeve/plugins/<plugin-id>/reeve.plugin.json
 ```
 
-### Step 3 · 交互式预览 / 全端同步
-- **自定义扩展预览**：使用 `reeve plugin verify <dir>` 校验清单结构，并通过下方 Go 离线光栅验收图（`TestExportVisualReviewSheets`）或 Web 端 `BotAvatar.tsx` 核验 3 画风、方/圆头像框、6 档尺寸与 8 态全景矩阵（旧根目录临时 `aide-bot-avatar-preview.html` 已清理移除）。
-- **内置预设开发**：同步更新 `packages/ui/aideavatar/{presets.go,draw_mascots.go}`（桌面与移动端自动共享）、`apps/backend/internal/service/workflows.go` 校验白名单，以及 `apps/web/src/components/desktop/{botAvatarPresets.ts,botAvatarRenderer.ts}`。
-
-### Step 4 · 强制离线视觉验收（Visual Self-Review）
-**严禁未经视觉自检直接交付给用户！**
-
-- **Go 原生共享渲染器一键导出真实光栅 PNG 验收图**（直接驱动 `mygo/ui.Painter` 渲染全部 13 形象 × 3 画风与全 8 态 + 戳一戳）：
+### Step 3 · CLI 权威校验与开发态热挂载预览
+- 使用官方 CLI 对插件目录执行同源结构、字段白名单与指纹校验：
   ```bash
-  cd packages/ui
-  REEVE_AVATAR_VISUAL_OUT_DIR=/tmp/avatar_review go test ./aideavatar -run TestExportVisualReviewSheets -v
-  # 输出：
-  #   /tmp/avatar_review/sheet_13_presets_3_styles.png
-  #   /tmp/avatar_review/sheet_8_states_poke.png
+  reeve plugin verify ./.reeve/plugins/<plugin-id> --json
   ```
-- **Web 端构建与类型检查**：
-  ```bash
-  cd apps/web && npm run typecheck && npm run build
-  ```
+- 需要边改边看效果时，可通过 `reeve plugin link ./.reeve/plugins/<plugin-id> --scope @reeve` 将形象包以开发态链接至本机 Reeve（或在桌面端独立「扩展」工作区本地导入），在 Aide 新建角色弹窗中实时预览 3 种画风、方/圆头像框与多尺寸表现。
 
-生成验收图后，必须逐格目视核对以下 **8 项验收清单**：
+### Step 4 · 强制视觉自检（Visual Self-Review）
+**严禁未经视觉核对直接交付给用户！**
+
+在桌面端或创造模式预览中，逐项核对以下 **8 项验收清单**：
 - [ ] **轮廓满版**：半身像是否占满 ~88% 画面且底边自然裁切，耳尖/头角不顶边裁切？
 - [ ] **32px 秒认**：缩小到 `32px / 36px` 侧边栏时，物种特征（耳型/斑纹/配饰）是否一眼可辨？
 - [ ] **3/4 侧身自然**：`thinking / running / streaming / waiting / failed` 5 个工位态是否自然朝左看电脑，远侧眼/耳透视协调？
@@ -385,8 +373,8 @@ console.log("Aide 形象清单校验通过:", m.id, "共", m.avatars.length, "�
 - [ ] **电脑与光晕干净**：侧面电脑 `\_` 轮廓清晰，屏幕柔光不硬切角色脸部或手爪？
 - [ ] **道具零遮挡与层次清晰**：思绪点、声波弧、问号 `?`、`done` 彩带星光、`failed` 红警 `!` + 过热蒸汽 + 冷汗、`sleeping` 金色月牙（绘于暗幕之上）+ 睡泡 + `z Z` 均处于清晰留白区，不压耳尖/头角？
 - [ ] **角标零冲突**：右下角状态角标不遮挡电脑、不截断手部关键动作？
-- [ ] **三画风独立固定且零文字**：`pastel / ink / night` 均清晰高对比（Night 无硬边色带、Ink 无大面积黑糊底），单 Bot 画风固定不随全局统一切换，且全代码零 `fillText / strokeText`？
+- [ ] **三画风独立固定且零文字**：`pastel / ink / night` 均清晰高对比（Night 无硬边色带、Ink 无大面积黑糊底），单 Bot 画风固定不随全局统一切换，且全路径零文字节点？
 
-### Step 5 · 安装启用与回归验证
-- **自定义插件包**：交付校验通过的 `.reeve/plugins/<plugin-id>/reeve.plugin.json` 与预览页；宿主支持 `install_plugin` 时走安全预检与审批卡安装。
-- **原生内置改动**：必须同时通过 `packages/protocol`、`packages/ui`、`packages/mobilecore`、`apps/backend`、`apps/desktop` 的 `go build ./...` 与头像单测（含 `packages/ui/aideavatar`、`TestRoleAvatarEndpointAndRoleUpdatedDelta`），以及 `apps/web` 的 `npm run typecheck && npm run build`。
+### Step 5 · 安装启用与交付
+- 确认 `reeve plugin verify` 返回零错误后，交付 `.reeve/plugins/<plugin-id>/reeve.plugin.json`（及可选双语 `locale/*.json` 与静态 `previews/*.svg`）；
+- 在创造模式（`/create`）中可直接调用 `install_plugin` 完成安装并热刷新当前工作台，或在桌面端独立「扩展」工作区导入启用。

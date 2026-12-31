@@ -1,24 +1,39 @@
-﻿# Reeve Windows 一键环境检测与安装脚本 (PowerShell)
+# Reeve Windows One-Line Environment Check & Desktop Installer (PowerShell 5.1+ / PowerShell 7+)
 #
-# 一键检测环境并安装最新版 Reeve：
+# Install latest Reeve Desktop:
 #   irm https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.ps1 | iex
-#   （国内镜像 Gitee 源）：
+#   (Auto fallback from GitHub to Gitee):
+#   $env:REEVE_SOURCE="auto"; irm https://gitee.com/mokitaCheng/reeve-releases/raw/main/install.ps1 | iex
+#   (China mirror via Gitee):
 #   $env:REEVE_SOURCE="gitee"; irm https://gitee.com/mokitaCheng/reeve-releases/raw/main/install.ps1 | iex
 #
-# 自动补齐缺失环境依赖 (Git / Ripgrep / Node.js) 并安装 Reeve：
+# Auto-install missing recommended dependencies (Git / Ripgrep / Node.js) and install Reeve:
 #   $env:REEVE_INSTALL_DEPS="1"; irm https://github.com/MokitaStark/reeve-releases/releases/latest/download/install.ps1 | iex
 
 $ErrorActionPreference = "Stop"
 
-# PowerShell 5.1 默认可能禁用 TLS 1.2，连接 GitHub/Gitee Releases 前需显式开启
+# PowerShell 5.1 may disable TLS 1.2 by default; enable it explicitly before contacting GitHub/Gitee
 try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 } catch {}
 
+$RawUiLang = if ($env:REEVE_LANG) {
+    $env:REEVE_LANG.Trim()
+} else {
+    try { (Get-UICulture).Name } catch { "" }
+}
+$IsZh = ($RawUiLang -match '^(?i)zh')
+
+function Select-Msg([string]$ZhEscaped, [string]$En) {
+    if ($IsZh) { return [regex]::Unescape($ZhEscaped) }
+    return $En
+}
+
+$CheckMark = [string][char]0x2713
 $AppName = "Reeve"
 $RequestedSource = if ($env:REEVE_SOURCE) { $env:REEVE_SOURCE.Trim().ToLowerInvariant() } else { "github" }
 if ($RequestedSource -ne "auto" -and $RequestedSource -ne "github" -and $RequestedSource -ne "gitee") {
-    throw "不支持的下载源: $RequestedSource（可选值: auto, github, gitee）"
+    throw ((Select-Msg "\u4e0d\u652f\u6301\u7684\u4e0b\u8f7d\u6e90: " "Unsupported download source: ") + "$RequestedSource (auto, github, gitee)")
 }
 $SourceCandidates = if ($RequestedSource -eq "auto") { @("github", "gitee") } else { @($RequestedSource) }
 $Source = $SourceCandidates[0]
@@ -34,7 +49,7 @@ function Write-Step([string]$Message) {
 }
 
 function Write-Ok([string]$Message) {
-    Write-Host "  ✓ $Message" -ForegroundColor Green
+    Write-Host "  $CheckMark $Message" -ForegroundColor Green
 }
 
 function Write-Warn([string]$Message) {
@@ -45,7 +60,7 @@ function Test-CommandExists([string]$Name) {
     return [bool](Get-Command $Name -ErrorAction SilentlyContinue)
 }
 
-# 1. 检测 Windows 架构与宿主机环境
+# 1. Detect Windows architecture and host environment
 $ArchRaw = $env:PROCESSOR_ARCHITECTURE
 if ($env:PROCESSOR_ARCHITEW6432) {
     $ArchRaw = $env:PROCESSOR_ARCHITEW6432
@@ -54,40 +69,40 @@ $Arch = switch -Wildcard ($ArchRaw) {
     "*ARM64*" { "arm64" }
     "*AMD64*" { "amd64" }
     "*x86_64*" { "amd64" }
-    default { throw "不支持的 Windows 处理器架构: $ArchRaw" }
+    default { throw ((Select-Msg "\u4e0d\u652f\u6301\u7684 Windows \u5904\u7406\u5668\u67b6\u6784: " "Unsupported Windows CPU architecture: ") + $ArchRaw) }
 }
 $Target = "windows-$Arch"
 
-Write-Step "1/3 检测宿主机运行环境 ($Target)"
-Write-Ok "操作系统与架构: Windows ($ArchRaw -> $Target)"
-Write-Ok "Reeve 核心运行时: 安装包已内置独立 Go 后台与 SQLite 引擎（零外部运行时依赖）"
+Write-Step ((Select-Msg "1/3 \u68c0\u6d4b\u5bbf\u4e3b\u673a\u8fd0\u884c\u73af\u5883" "1/3 Checking host runtime environment") + " ($Target)")
+Write-Ok ((Select-Msg "\u64cd\u4f5c\u7cfb\u7edf\u4e0e\u67b6\u6784: Windows" "OS & Architecture: Windows") + " ($ArchRaw -> $Target)")
+Write-Ok (Select-Msg "Reeve \u6838\u5fc3\u8fd0\u884c\u65f6: \u5b89\u88c5\u5305\u5df2\u5185\u7f6e\u72ec\u7acb Go \u540e\u53f0\u4e0e SQLite \u5f15\u64ce\uff08\u96f6\u5916\u90e8\u8fd0\u884c\u65f6\u4f9d\u8d56\uff09" "Reeve core runtime: self-contained Go daemon & SQLite engine bundled (zero external runtime required)")
 
 $MissingWingetIds = @()
 
 if (Test-CommandExists "git") {
     $GitVer = (& git --version 2>$null | Select-Object -First 1)
-    Write-Ok "Git 版本控制与多智能体 Worktree 隔离: $GitVer"
+    Write-Ok ((Select-Msg "Git \u7248\u672c\u63a7\u5236\u4e0e\u591a\u667a\u80fd\u4f53 Worktree \u9694\u79bb: " "Git version control & multi-agent worktree isolation: ") + $GitVer)
 } else {
-    Write-Warn "Git: 未安装（建议安装以启用代码变更审阅与多智能体 Worktree 沙箱）"
+    Write-Warn (Select-Msg "Git: \u672a\u5b89\u88c5\uff08\u5efa\u8bae\u5b89\u88c5\u4ee5\u542f\u7528\u4ee3\u7801\u53d8\u66f4\u5ba1\u9605\u4e0e\u591a\u667a\u80fd\u4f53 Worktree \u6c99\u7bb1\uff09" "Git: not installed (recommended for diff review and multi-agent Git worktree sandboxes)")
     $MissingWingetIds += "Git.Git"
 }
 
 if (Test-CommandExists "rg") {
     $RgVer = (& rg --version 2>$null | Select-Object -First 1)
-    Write-Ok "Ripgrep 高速代码搜索: $RgVer"
+    Write-Ok ((Select-Msg "Ripgrep \u9ad8\u901f\u4ee3\u7801\u641c\u7d22: " "Ripgrep fast code search: ") + $RgVer)
 } else {
-    Write-Warn "Ripgrep (rg): 未安装（将自动回退至内置 Go 文件检索；安装 rg 可获得更快大仓库搜索体验）"
+    Write-Warn (Select-Msg "Ripgrep (rg): \u672a\u5b89\u88c5\uff08\u5c06\u81ea\u52a8\u56de\u9000\u81f3\u5185\u7f6e Go \u6587\u4ef6\u68c0\u7d22\uff1b\u5b89\u88c5 rg \u53ef\u83b7\u5f97\u66f4\u5feb\u5927\u4ed3\u5e93\u641c\u7d22\u4f53\u9a8c\uff09" "Ripgrep (rg): not installed (falls back to built-in Go search; install rg for faster search on large repos)")
     $MissingWingetIds += "BurntSushi.ripgrep.MSVC"
 }
 
 if (Test-CommandExists "bun") {
     $BunVer = (& bun --version 2>$null | Select-Object -First 1)
-    Write-Ok "插件脚本运行时: Bun $BunVer"
+    Write-Ok ((Select-Msg "\u63d2\u4ef6\u811a\u672c\u8fd0\u884c\u65f6: Bun " "Plugin script runtime: Bun ") + $BunVer)
 } elseif (Test-CommandExists "node") {
     $NodeVer = (& node --version 2>$null | Select-Object -First 1)
-    Write-Ok "插件脚本运行时: Node.js $NodeVer"
+    Write-Ok ((Select-Msg "\u63d2\u4ef6\u811a\u672c\u8fd0\u884c\u65f6: Node.js " "Plugin script runtime: Node.js ") + $NodeVer)
 } else {
-    Write-Warn "Node.js / Bun: 未安装（基础对话与内置工具无需安装；运行 JS 插件 Worker 或安装外部 CLI 时需要）"
+    Write-Warn (Select-Msg "Node.js / Bun: \u672a\u5b89\u88c5\uff08\u57fa\u7840\u5bf9\u8bdd\u4e0e\u5185\u7f6e\u5de5\u5177\u65e0\u9700\u5b89\u88c5\uff1b\u8fd0\u884c JS \u63d2\u4ef6 Worker \u6216\u5b89\u88c5\u5916\u90e8 CLI \u65f6\u9700\u8981\uff09" "Node.js / Bun: not installed (optional; only needed for JS plugin workers or installing external npm CLIs)")
     $MissingWingetIds += "OpenJS.NodeJS.LTS"
 }
 
@@ -98,40 +113,41 @@ foreach ($Cli in @("claude", "codex", "gemini", "aider", "agy", "opencode", "goo
     }
 }
 if ($DetectedCLIs.Count -gt 0) {
-    Write-Ok ("已识别外部编码 CLI: " + ($DetectedCLIs -join ", ") + "（可直接作为团队角色协同调度）")
+    $CliJoined = ($DetectedCLIs -join ", ")
+    Write-Ok ((Select-Msg "\u5df2\u8bc6\u522b\u5916\u90e8\u7f16\u7801 CLI: " "Detected external coding CLIs: ") + $CliJoined + (Select-Msg "\uff08\u53ef\u76f4\u63a5\u4f5c\u4e3a\u56e2\u961f\u89d2\u8272\u534f\u540c\u8c03\u5ea6\uff09" " (ready for multi-agent team orchestration)"))
 } else {
-    Write-Ok "外部编码 CLI: 暂未安装（启动 Reeve 后可在「设置 → Agent CLI」中一键安装）"
+    Write-Ok (Select-Msg "\u5916\u90e8\u7f16\u7801 CLI: \u6682\u672a\u5b89\u88c5\uff08\u542f\u52a8 Reeve \u540e\u53ef\u5728\u8bbe\u7f6e -> Agent CLI \u4e2d\u4e00\u952e\u5b89\u88c5\uff09" "External coding CLIs: none installed yet (can be installed anytime from Settings -> Agent CLI)")
 }
 
 if ($MissingWingetIds.Count -gt 0) {
     if ($InstallDeps) {
         if (Test-CommandExists "winget") {
             foreach ($PkgId in $MissingWingetIds) {
-                Write-Step "正在通过 winget 安装依赖: $PkgId"
+                Write-Step ((Select-Msg "\u6b63\u5728\u901a\u8fc7 winget \u5b89\u88c5\u4f9d\u8d56: " "Installing dependency via winget: ") + $PkgId)
                 & winget install --id $PkgId -e --accept-source-agreements --accept-package-agreements
             }
         } else {
-            Write-Warn "未检测到 winget，无法自动安装缺失依赖: $($MissingWingetIds -join ', ')"
+            Write-Warn ((Select-Msg "\u672a\u68c0\u6d4b\u5230 winget\uff0c\u65e0\u6cd5\u81ea\u52a8\u5b89\u88c5\u7f3a\u5931\u4f9d\u8d56: " "winget not detected; cannot auto-install missing dependencies: ") + ($MissingWingetIds -join ", "))
         }
     } else {
-        Write-Host "  提示: 如需自动安装上述可选环境依赖，可先执行 `$env:REEVE_INSTALL_DEPS='1'` 再运行本脚本。" -ForegroundColor DarkCyan
+        Write-Host ("  " + (Select-Msg "\u63d0\u793a: \u5982\u9700\u81ea\u52a8\u5b89\u88c5\u4e0a\u8ff0\u53ef\u9009\u73af\u5883\u4f9d\u8d56\uff0c\u53ef\u5148\u8bbe\u7f6e REEVE_INSTALL_DEPS=1 \u518d\u8fd0\u884c\u672c\u811a\u672c\u3002" "Tip: Set ``$env:REEVE_INSTALL_DEPS='1' before running this script to install optional dependencies automatically.")) -ForegroundColor DarkCyan
     }
 }
 
 if ($CheckOnly) {
-    Write-Step "环境检测完成（REEVE_CHECK_ONLY=1 未执行安装）"
+    Write-Step (Select-Msg "\u73af\u5883\u68c0\u6d4b\u5b8c\u6210\uff08REEVE_CHECK_ONLY=1 \u672a\u6267\u884c\u5b89\u88c5\uff09" "Environment check complete (REEVE_CHECK_ONLY=1; skipping installation)")
     return
 }
 
 function Assert-ValidReleaseRepo([string]$Repo) {
     if ($Repo -notmatch '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$') {
-        throw "RELEASE_REPO 格式非法: $Repo"
+        throw ((Select-Msg "RELEASE_REPO \u683c\u5f0f\u975e\u6cd5: " "Invalid RELEASE_REPO format: ") + $Repo)
     }
 }
 
 function Assert-HttpsReleaseBase([string]$BaseUrl) {
     if ($BaseUrl -notmatch '^https://' -and $BaseUrl -notmatch '^http://(127\.0\.0\.1|localhost)(:\d+)?$') {
-        throw "拒绝非 HTTPS 安装源地址: $BaseUrl"
+        throw ((Select-Msg "\u62d2\u7edd\u975e HTTPS \u5b89\u88c5\u6e90\u5730\u5740: " "Refusing non-HTTPS release source URL: ") + $BaseUrl)
     }
 }
 
@@ -153,7 +169,7 @@ function Assert-HttpsResponseScheme($Resp, [string]$RequestUrl) {
         } catch {}
     }
     if ($FinalUri -and $FinalUri.Scheme -ne 'https') {
-        throw "拒绝非 HTTPS 下载重定向: $FinalUri"
+        throw ((Select-Msg "\u62d2\u7edd\u975e HTTPS \u4e0b\u8f7d\u91cd\u5b9a\u5411: " "Refusing non-HTTPS download redirect: ") + $FinalUri)
     }
 }
 
@@ -280,7 +296,7 @@ public static class ReeveEd25519Verifier {
     return [ReeveEd25519Verifier]::Verify($DigestBytes, $SigBytes, $PubBytes)
 }
 
-# 2. 获取最新发行版清单（支持 auto 自动回退、GitHub 与 Gitee 镜像源）
+# 2. Fetch latest release manifest (supports auto fallback, GitHub, and Gitee mirror with list fallback)
 $Manifest = $null
 $ManifestUrl = ""
 $LastManifestErr = $null
@@ -294,27 +310,53 @@ for ($idx = 0; $idx -lt $SourceCandidates.Count; $idx++) {
     Assert-HttpsReleaseBase $CandBase
     try {
         if ($CandSource -eq "gitee") {
-            $LatestApiUrl = "$CandBase/api/v5/repos/$CandRepo/releases/latest"
-            $LatestResp = Invoke-WebRequest -Uri $LatestApiUrl -UseBasicParsing
-            Assert-HttpsResponseScheme $LatestResp $LatestApiUrl
-            $LatestText = if ($LatestResp.Content -is [byte[]]) {
-                [System.Text.Encoding]::UTF8.GetString($LatestResp.Content)
-            } else {
-                [string]$LatestResp.Content
+            $LatestTag = ""
+            try {
+                $LatestApiUrl = "$CandBase/api/v5/repos/$CandRepo/releases/latest"
+                $LatestResp = Invoke-WebRequest -Uri $LatestApiUrl -UseBasicParsing
+                Assert-HttpsResponseScheme $LatestResp $LatestApiUrl
+                $LatestText = if ($LatestResp.Content -is [byte[]]) {
+                    [System.Text.Encoding]::UTF8.GetString($LatestResp.Content)
+                } else {
+                    [string]$LatestResp.Content
+                }
+                $LatestInfo = $LatestText | ConvertFrom-Json
+                $CandTag = [string]$LatestInfo.tag_name
+                if ($CandTag -and $CandTag -match '^desktop-v[0-9A-Za-z._-]+$') {
+                    $LatestTag = $CandTag
+                }
+            } catch {}
+            if (-not $LatestTag) {
+                $ListApiUrl = "$CandBase/api/v5/repos/$CandRepo/releases?per_page=20&direction=desc"
+                $ListResp = Invoke-WebRequest -Uri $ListApiUrl -UseBasicParsing
+                Assert-HttpsResponseScheme $ListResp $ListApiUrl
+                $ListText = if ($ListResp.Content -is [byte[]]) {
+                    [System.Text.Encoding]::UTF8.GetString($ListResp.Content)
+                } else {
+                    [string]$ListResp.Content
+                }
+                $RelItems = $ListText | ConvertFrom-Json
+                foreach ($Rel in @($RelItems)) {
+                    if ($Rel -and (-not $Rel.draft) -and (-not $Rel.prerelease)) {
+                        $RelTag = [string]$Rel.tag_name
+                        if ($RelTag -match '^desktop-v[0-9A-Za-z._-]+$') {
+                            $LatestTag = $RelTag
+                            break
+                        }
+                    }
+                }
             }
-            $LatestInfo = $LatestText | ConvertFrom-Json
-            $LatestTag = [string]$LatestInfo.tag_name
-            if (-not $LatestTag -or $LatestTag -notmatch '^desktop-v[0-9A-Za-z._-]+$') {
-                throw "无法从 Gitee 接口解析合法发布标签: $LatestTag"
+            if (-not $LatestTag) {
+                throw (Select-Msg "\u65e0\u6cd5\u4ece Gitee \u63a5\u53e3\u89e3\u6790\u5408\u6cd5 desktop-v* \u53d1\u5e03\u6807\u7b7e" "Failed to resolve a valid desktop-v* release tag from Gitee API")
             }
             $CandManifestUrl = "$CandBase/$CandRepo/releases/download/$LatestTag/update-$Target.json"
         } else {
             $CandManifestUrl = "$CandBase/$CandRepo/releases/latest/download/update-$Target.json"
         }
-        Write-Step "2/3 获取最新发行版清单 ($CandManifestUrl)"
+        Write-Step ((Select-Msg "2/3 \u83b7\u53d6\u6700\u65b0\u53d1\u884c\u7248\u6e05\u5355" "2/3 Fetching latest release manifest") + " ($CandManifestUrl)")
         $ManifestResp = Invoke-WebRequest -Uri $CandManifestUrl -UseBasicParsing
         Assert-HttpsResponseScheme $ManifestResp $CandManifestUrl
-        # GitHub Releases 常以 application/octet-stream 下发 .json 资产，PowerShell 5.1 下 Content 为 byte[]
+        # GitHub Releases often serves .json assets as application/octet-stream (byte[] in PowerShell 5.1)
         $ManifestText = if ($ManifestResp.Content -is [byte[]]) {
             [System.Text.Encoding]::UTF8.GetString($ManifestResp.Content)
         } else {
@@ -329,21 +371,21 @@ for ($idx = 0; $idx -lt $SourceCandidates.Count; $idx++) {
     } catch {
         $LastManifestErr = $_
         if ($idx + 1 -lt $SourceCandidates.Count) {
-            Write-Warn "从 $CandSource 获取清单失败，自动切换下一源重试..."
+            Write-Warn ((Select-Msg "\u4ece\u6e90\u83b7\u53d6\u6e05\u5355\u5931\u8d25\uff0c\u81ea\u52a8\u5207\u6362\u4e0b\u4e00\u6e90\u91cd\u8bd5: " "Failed to fetch manifest from source; retrying with fallback mirror: ") + $CandSource)
         }
     }
 }
 if (-not $Manifest) {
     if ($LastManifestErr) { throw $LastManifestErr }
-    throw "无法获取最新发行版清单"
+    throw (Select-Msg "\u65e0\u6cd5\u83b7\u53d6\u6700\u65b0\u53d1\u884c\u7248\u6e05\u5355" "Failed to fetch latest release manifest")
 }
 $Version = [string]$Manifest.version
 if (-not $Version -or $Version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$') {
-    throw "无法从 $ManifestUrl 解析合法版本号: $Version"
+    throw ((Select-Msg "\u65e0\u6cd5\u89e3\u6790\u5408\u6cd5\u7248\u672c\u53f7: " "Failed to parse a valid version string: ") + "$Version ($ManifestUrl)")
 }
-Write-Ok "最新版本: v$Version"
+Write-Ok ((Select-Msg "\u6700\u65b0\u7248\u672c: v" "Latest version: v") + $Version)
 
-# 3. 下载并校验签名校验和文件与 Windows 官方安装程序
+# 3. Download, verify Ed25519 signed checksums, and run the official Windows installer
 $ReleaseBase = "$GitHubBase/$ReleaseRepo/releases/download/desktop-v$Version"
 $InstallerName = "reeve-setup-$Version-$Arch.exe"
 $InstallerUrl = "$ReleaseBase/$InstallerName"
@@ -356,7 +398,7 @@ $SumsPath = Join-Path $TempDir "SHA256SUMS"
 $SumsSigPath = Join-Path $TempDir "SHA256SUMS.sig"
 
 try {
-    Write-Step "3/3 正在下载并验签 $AppName 安装程序 ($InstallerName)..."
+    Write-Step ((Select-Msg "3/3 \u6b63\u5728\u4e0b\u8f7d\u5e76\u9a8c\u7b7e\u5b89\u88c5\u7a0b\u5e8f" "3/3 Downloading and verifying installer") + " ($InstallerName)...")
     $SumsResp = Invoke-WebRequest -Uri $SumsUrl -OutFile $SumsPath -UseBasicParsing -PassThru
     Assert-HttpsResponseScheme $SumsResp $SumsUrl
     $SumsSigResp = Invoke-WebRequest -Uri $SumsSigUrl -OutFile $SumsSigPath -UseBasicParsing -PassThru
@@ -370,9 +412,9 @@ try {
         $Sha256.Dispose()
     }
     if (-not (Verify-Ed25519Digest -DigestBytes $SumsDigest -SignatureB64 $SumsSigText -PublicKeyB64 $UpdatePublicKey)) {
-        throw "SHA256SUMS.sig Ed25519 密码学签名校验失败，已中止安装"
+        throw (Select-Msg "SHA256SUMS.sig Ed25519 \u5bc6\u7801\u5b66\u7b7e\u540d\u6821\u9a8c\u5931\u8d25\uff0c\u5df2\u4e2d\u6b62\u5b89\u88c5" "SHA256SUMS.sig Ed25519 cryptographic signature verification failed; aborting installation")
     }
-    Write-Ok "已签名校验和清单 Ed25519 验签通过"
+    Write-Ok (Select-Msg "\u5df2\u7b7e\u540d\u6821\u9a8c\u548c\u6e05\u5355 Ed25519 \u9a8c\u7b7e\u901a\u8fc7" "Signed checksum manifest Ed25519 signature verified")
 
     $ExpectedSha256 = ""
     foreach ($Line in ([System.Text.Encoding]::UTF8.GetString($SumsBytes) -split "`n")) {
@@ -383,14 +425,14 @@ try {
         }
     }
     if (-not $ExpectedSha256) {
-        throw "SHA256SUMS 中未找到 $InstallerName 的校验条目"
+        throw ((Select-Msg "SHA256SUMS \u4e2d\u672a\u627e\u5230\u6821\u9a8c\u6761\u76ee: " "Missing checksum entry in SHA256SUMS for: ") + $InstallerName)
     }
 
     $Resp = Invoke-WebRequest -Uri $InstallerUrl -OutFile $InstallerPath -UseBasicParsing -PassThru
     Assert-HttpsResponseScheme $Resp $InstallerUrl
     $FileInfo = Get-Item $InstallerPath
     if ($FileInfo.Length -lt 1048576) {
-        throw "下载的安装包大小异常 ($($FileInfo.Length) 字节)"
+        throw ((Select-Msg "\u4e0b\u8f7d\u7684\u5b89\u88c5\u5305\u5927\u5c0f\u5f02\u5e38: " "Downloaded installer size is unexpectedly small: ") + "$($FileInfo.Length) bytes")
     }
     [int64]$ExpectedBytes = 0
     try {
@@ -399,28 +441,29 @@ try {
         }
     } catch {}
     if ($ExpectedBytes -gt 0 -and $FileInfo.Length -ne $ExpectedBytes) {
-        throw "下载的安装包大小与响应头不符（期望 $ExpectedBytes 字节，实际 $($FileInfo.Length) 字节）"
+        throw ((Select-Msg "\u4e0b\u8f7d\u7684\u5b89\u88c5\u5305\u5927\u5c0f\u4e0e\u54cd\u5e94\u5934\u4e0d\u7b26: " "Downloaded installer size does not match Content-Length: ") + "expected $ExpectedBytes, got $($FileInfo.Length)")
     }
     $ActualSha256 = (Get-FileHash -Path $InstallerPath -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($ActualSha256 -ne $ExpectedSha256) {
-        throw "安装程序 SHA-256 校验失败（期望 $ExpectedSha256，实际 $ActualSha256）"
+        throw ((Select-Msg "\u5b89\u88c5\u7a0b\u5e8f SHA-256 \u6821\u9a8c\u5931\u8d25: " "Installer SHA-256 checksum mismatch: ") + "expected $ExpectedSha256, got $ActualSha256")
     }
-    Write-Ok "安装程序 SHA-256 校验通过 ($ActualSha256)"
+    Write-Ok ((Select-Msg "\u5b89\u88c5\u7a0b\u5e8f SHA-256 \u6821\u9a8c\u901a\u8fc7" "Installer SHA-256 verified") + " ($ActualSha256)")
 
     $AuthSig = Get-AuthenticodeSignature -FilePath $InstallerPath -ErrorAction SilentlyContinue
     if ($AuthSig -and ($AuthSig.Status -eq 'HashMismatch' -or $AuthSig.Status -eq 'NotTrusted')) {
-        throw "安装程序 Authenticode 签名异常: $($AuthSig.Status)"
+        throw ((Select-Msg "\u5b89\u88c5\u7a0b\u5e8f Authenticode \u7b7e\u540d\u5f02\u5e38: " "Installer Authenticode signature invalid: ") + "$($AuthSig.Status)")
     }
-    Write-Ok "已下载并验证安装程序 ($([math]::Round($FileInfo.Length / 1MB, 1)) MB)，正在启动安装..."
+    $SizeMB = [math]::Round($FileInfo.Length / 1MB, 1)
+    Write-Ok ((Select-Msg "\u5df2\u4e0b\u8f7d\u5e76\u9a8c\u8bc1\u5b89\u88c5\u7a0b\u5e8f" "Installer downloaded and verified") + " ($SizeMB MB); " + (Select-Msg "\u6b63\u5728\u542f\u52a8\u5b89\u88c5..." "launching setup..."))
     if ($SilentInstall) {
         $Proc = Start-Process -FilePath $InstallerPath -ArgumentList "/S" -Wait -PassThru
     } else {
         $Proc = Start-Process -FilePath $InstallerPath -Wait -PassThru
     }
     if ($Proc.ExitCode -ne 0) {
-        throw "安装程序异常退出 (退出码: $($Proc.ExitCode))"
+        throw ((Select-Msg "\u5b89\u88c5\u7a0b\u5e8f\u5f02\u5e38\u9000\u51fa\uff0c\u9000\u51fa\u7801: " "Installer exited with non-zero code: ") + "$($Proc.ExitCode)")
     }
-    Write-Host "`n🎉 $AppName v$Version 安装完成，现在可以直接从桌面或开始菜单启动使用！" -ForegroundColor Green
+    Write-Host ("`n" + (Select-Msg "Reeve \u5b89\u88c5\u5b8c\u6210\uff0c\u73b0\u5728\u53ef\u4ee5\u76f4\u63a5\u4ece\u684c\u9762\u6216\u5f00\u59cb\u83dc\u5355\u542f\u52a8\u4f7f\u7528\uff01" "Reeve installed successfully! Launch Reeve from your Desktop or Start Menu.") + " ($AppName v$Version)") -ForegroundColor Green
 } finally {
     Remove-Item -Path $TempDir -Recurse -Force -ErrorAction SilentlyContinue
 }
